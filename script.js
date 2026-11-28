@@ -415,28 +415,28 @@ const scheduleData = {
             "06:00",
             "AM",
             "Power Strength",
-            "Arjun Kumar",
+            "Srini",
             "INTERMEDIATE"
         ],
         [
             "08:00",
             "AM",
             "HIIT Burn",
-            "Sarah Wilson",
+            "Raghul",
             "ALL LEVELS"
         ],
         [
             "06:00",
             "PM",
             "Boxing Fundamentals",
-            "Michael Reed",
+            "Rajesh",
             "BEGINNER"
         ],
         [
             "07:30",
             "PM",
             "Functional Training",
-            "David Lee",
+            "Prasanna",
             "ADVANCED"
         ]
     ],
@@ -446,28 +446,28 @@ const scheduleData = {
             "06:30",
             "AM",
             "Functional Training",
-            "David Lee",
+            "Prasanna",
             "ALL LEVELS"
         ],
         [
             "08:30",
             "AM",
             "Strength Basics",
-            "Arjun Kumar",
+            "Srini",
             "BEGINNER"
         ],
         [
             "05:30",
             "PM",
             "HIIT Burn",
-            "Sarah Wilson",
+            "Raghul",
             "INTERMEDIATE"
         ],
         [
             "07:00",
             "PM",
             "Boxing Camp",
-            "Michael Reed",
+            "Rajesh",
             "ADVANCED"
         ]
     ],
@@ -477,28 +477,28 @@ const scheduleData = {
             "06:00",
             "AM",
             "Power Strength",
-            "Arjun Kumar",
+            "Srini",
             "ADVANCED"
         ],
         [
             "07:30",
             "AM",
             "Mobility Flow",
-            "David Lee",
+            "Prasanna",
             "ALL LEVELS"
         ],
         [
             "06:00",
             "PM",
             "HIIT Burn",
-            "Sarah Wilson",
+            "Raghul",
             "ALL LEVELS"
         ],
         [
             "08:00",
             "PM",
             "Boxing Fundamentals",
-            "Michael Reed",
+            "Rajesh",
             "BEGINNER"
         ]
     ],
@@ -508,28 +508,28 @@ const scheduleData = {
             "06:30",
             "AM",
             "Strength Basics",
-            "Arjun Kumar",
+            "Srini",
             "BEGINNER"
         ],
         [
             "08:00",
             "AM",
             "HIIT Burn",
-            "Sarah Wilson",
+            "Raghul",
             "INTERMEDIATE"
         ],
         [
             "05:30",
             "PM",
             "Functional Training",
-            "David Lee",
+            "Prasanna",
             "ALL LEVELS"
         ],
         [
             "07:30",
             "PM",
             "Power Strength",
-            "Arjun Kumar",
+            "Srini",
             "ADVANCED"
         ]
     ],
@@ -539,28 +539,28 @@ const scheduleData = {
             "06:00",
             "AM",
             "Power Strength",
-            "Arjun Kumar",
+            "Srini",
             "INTERMEDIATE"
         ],
         [
             "08:30",
             "AM",
             "HIIT Burn",
-            "Sarah Wilson",
+            "Raghul",
             "ALL LEVELS"
         ],
         [
             "06:00",
             "PM",
             "Boxing Camp",
-            "Michael Reed",
+            "Rajesh",
             "ADVANCED"
         ],
         [
             "07:30",
             "PM",
             "Functional Training",
-            "David Lee",
+            "Prasanna",
             "ALL LEVELS"
         ]
     ],
@@ -570,34 +570,57 @@ const scheduleData = {
             "07:00",
             "AM",
             "Weekend HIIT",
-            "Sarah Wilson",
+            "Raghul",
             "ALL LEVELS"
         ],
         [
             "09:00",
             "AM",
             "Strength Training",
-            "Arjun Kumar",
+            "Srini",
             "INTERMEDIATE"
         ],
         [
             "05:00",
             "PM",
             "Boxing Fundamentals",
-            "Michael Reed",
+            "Rajesh",
             "BEGINNER"
         ],
         [
             "06:30",
             "PM",
             "Athletic Flow",
-            "David Lee",
+            "Prasanna",
             "ADVANCED"
         ]
     ]
 
 };
 
+
+/* Convert AM/PM time to 24-hour format */
+
+function convertScheduleTimeTo24Hour(time, period) {
+
+    let [hours, minutes] = time.split(":").map(Number);
+
+    if (period === "PM" && hours !== 12) {
+        hours += 12;
+    }
+
+    if (period === "AM" && hours === 12) {
+        hours = 0;
+    }
+
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+}
+
+
+/* =========================================================
+   CREATE SCHEDULE
+========================================================= */
 
 function createSchedule(day) {
 
@@ -625,6 +648,30 @@ function createSchedule(day) {
                 "class-row";
 
 
+            // Match schedule class with Programs card.
+            const programMap = {
+
+                "Power Strength": "Power Build",
+                "Strength Basics": "Power Build",
+                "Strength Training": "Power Build",
+
+                "HIIT Burn": "HIIT Burn",
+                "Weekend HIIT": "HIIT Burn",
+
+                "Functional Training": "Athletic Flow",
+                "Mobility Flow": "Athletic Flow",
+                "Athletic Flow": "Athletic Flow",
+
+                "Boxing Fundamentals": "Fight Camp",
+                "Boxing Camp": "Fight Camp"
+
+            };
+
+
+            row.dataset.program =
+                programMap[title] || "";
+
+
             row.innerHTML = `
                 <div class="class-time">
                     <strong>${time}</strong>
@@ -650,18 +697,109 @@ function createSchedule(day) {
             `;
 
 
-            row
-                .querySelector(".book-btn")
-                .addEventListener(
-                    "click",
-                    () => {
+            /* BOOK CLASS BUTTON */
 
-                        alert(
-                            `Great choice! "${title}" has been selected.`
-                        );
+            row.querySelector(".book-btn").addEventListener("click", () => {
+
+                const selectedClass = {
+
+                    day: day,
+                    program: title,
+                    trainerName: trainer,
+                    level: level,
+                    displayTime: `${time} ${period}`,
+                    startTime: convertScheduleTimeTo24Hour(time, period)
+
+                };
+
+
+                sessionStorage.setItem(
+                    "ironforgePendingClassBooking",
+                    JSON.stringify(selectedClass)
+                );
+
+
+                const token =
+                    localStorage.getItem("ironforgeToken");
+
+
+                let currentUser = null;
+
+
+                try {
+
+                    currentUser = JSON.parse(
+                        localStorage.getItem("ironforgeUser") || "null"
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Unable to read logged-in user:",
+                        error
+                    );
+
+                }
+
+
+                const role =
+                    String(currentUser?.role || "").toLowerCase();
+
+
+                if (token && role === "customer") {
+
+                    window.location.href =
+                        "member-dashboard.html";
+
+                    return;
+
+                }
+
+
+                if (token && role === "admin") {
+
+                    alert(
+                        "Please use a customer account to book a class."
+                    );
+
+                    return;
+
+                }
+
+
+                const loginModal =
+                    document.getElementById("loginModal");
+
+                const loginMessage =
+                    document.getElementById("loginMessage");
+
+
+                if (loginModal) {
+
+                    loginModal.classList.add("active");
+
+                    document.body.style.overflow = "hidden";
+
+
+                    if (loginMessage) {
+
+                        loginMessage.style.color = "#00f5b8";
+
+                        loginMessage.textContent =
+                            "Please log in with your customer account to continue booking.";
 
                     }
-                );
+
+
+                    document.getElementById("loginEmail")?.focus();
+
+                } else {
+
+                    alert("Please log in to continue booking.");
+
+                }
+
+            });
 
 
             scheduleList.appendChild(row);
@@ -671,6 +809,10 @@ function createSchedule(day) {
 
 }
 
+
+/* =========================================================
+   DAY BUTTONS
+========================================================= */
 
 dayButtons.forEach(button => {
 
@@ -983,7 +1125,10 @@ document
                     link.getAttribute(
                         "href"
                     );
-
+                // Program cards have their own schedule navigation.
+if (link.closest(".program-card")) {
+    return;
+}
 
                 if (
                     !targetId ||
@@ -991,6 +1136,11 @@ document
                 ) {
                     return;
                 }
+
+                // Prevent global scroll from interfering with program card navigation.
+if (link.closest(".program-card")) {
+    return;
+}
 
 
                 const target =
@@ -1091,6 +1241,7 @@ document.addEventListener(
     API:
     http://127.0.0.1:5000/api
 */
+
 
 const API_BASE_URL =
     "http://127.0.0.1:5000/api";
@@ -1375,25 +1526,41 @@ if (loginForm) {
                 loginMessage.style.color =
                     "#00ff88";
 
-/* Redirect user based on their role */
 
-setTimeout(() => {
-    const user = data.user;
+                /* Redirect user based on their role */
 
-    if (!user) {
-        loginMessage.textContent =
-            "Login successful, but user details are missing.";
-        return;
-    }
+                setTimeout(() => {
 
-    const role = String(user.role || "").toLowerCase();
+                    const user = data.user;
 
-    if (role === "admin") {
-        window.location.href = "admin-dashboard.html";
-    } else {
-        window.location.href = "member-dashboard.html";
-    }
-}, 1000);
+
+                    if (!user) {
+
+                        loginMessage.textContent =
+                            "Login successful, but user details are missing.";
+
+                        return;
+
+                    }
+
+
+                    const role =
+                        String(user.role || "").toLowerCase();
+
+
+                    if (role === "admin") {
+
+                        window.location.href =
+                            "admin-dashboard.html";
+
+                    } else {
+
+                        window.location.href =
+                            "member-dashboard.html";
+
+                    }
+
+                }, 1000);
 
 
             } catch (error) {
@@ -1435,3 +1602,195 @@ setTimeout(() => {
     );
 
 }
+
+
+/* ==========================================
+   CHOOSE PLAN -> CONTACT FORM
+========================================== */
+
+document
+    .querySelectorAll(".choose-plan-btn[data-plan]")
+    .forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+            const selectedPlan = button.dataset.plan;
+
+            const messageField =
+                document.getElementById("message");
+
+
+            // Check that the plan and message field exist
+
+            if (!selectedPlan || !messageField) {
+
+                console.error(
+                    "Selected plan or contact message field not found."
+                );
+
+                return;
+
+            }
+
+
+            // Fill the contact message with the selected plan
+
+            messageField.value =
+                `Hi IronForge team, I'm interested in the ${selectedPlan} membership plan. Please share the enrollment details.`;
+
+        });
+
+    });
+
+
+/* =========================================================
+   PROGRAM CARD -> MATCHING SCHEDULE CLASS
+   SINGLE SMOOTH SCROLL
+========================================================= */
+
+function selectProgram(programName) {
+
+    const scheduleSection =
+        document.getElementById("schedule");
+
+    if (!scheduleSection) {
+        console.error("Schedule section not found.");
+        return;
+    }
+
+    const programMap = {
+
+        "Power Strength": "Power Build",
+        "Strength Basics": "Power Build",
+        "Strength Training": "Power Build",
+
+        "HIIT Burn": "HIIT Burn",
+        "Weekend HIIT": "HIIT Burn",
+
+        "Functional Training": "Athletic Flow",
+        "Mobility Flow": "Athletic Flow",
+        "Athletic Flow": "Athletic Flow",
+
+        "Boxing Fundamentals": "Fight Camp",
+        "Boxing Camp": "Fight Camp"
+
+    };
+
+    // Find the day containing the selected program.
+    let matchingDay = null;
+
+    for (const [day, classes] of Object.entries(scheduleData)) {
+
+        const hasProgram = classes.some(
+            ([time, period, title]) =>
+                programMap[title] === programName
+        );
+
+        if (hasProgram) {
+            matchingDay = day;
+            break;
+        }
+
+    }
+
+    if (!matchingDay) {
+        console.warn("No schedule class found:", programName);
+        return;
+    }
+
+    // Activate the matching day button.
+    dayButtons.forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.day === matchingDay
+        );
+
+    });
+
+    // Render the matching day's schedule.
+    createSchedule(matchingDay);
+
+    // Remove previous highlights.
+    document.querySelectorAll(
+        ".schedule-list .class-row"
+    ).forEach(row => {
+        row.classList.remove("program-selected");
+    });
+
+    // Find the matching rendered class.
+    const selectedRow = Array.from(
+        document.querySelectorAll(
+            ".schedule-list .class-row"
+        )
+    ).find(row => row.dataset.program === programName);
+
+    if (!selectedRow) {
+        console.warn("Matching schedule row not found:", programName);
+        return;
+    }
+
+    // Highlight the selected class.
+    selectedRow.classList.add("program-selected");
+
+    // Scroll only once, directly to the selected class.
+    requestAnimationFrame(() => {
+
+        selectedRow.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    });
+
+}
+
+
+
+/* =========================================================
+   AUTOMATIC PROGRAM CARD LINK SETUP
+========================================================= */
+
+const programNames = [
+
+    "Power Build",
+    "HIIT Burn",
+    "Athletic Flow",
+    "Fight Camp"
+
+];
+
+
+document.querySelectorAll(
+    ".program-card a"
+).forEach((link, index) => {
+
+    const programName =
+        programNames[index];
+
+
+    if (!programName) return;
+
+
+    // Change link destination to Schedule.
+
+    link.setAttribute(
+        "href",
+        "#schedule"
+    );
+
+
+    // Handle program selection.
+
+    link.addEventListener(
+        "click",
+        event => {
+
+            event.preventDefault();
+
+            selectProgram(programName);
+
+        }
+    );
+
+});

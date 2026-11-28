@@ -10,6 +10,7 @@ const Membership = require("./models/Membership");
 const Plan = require("./models/Plan");
 const Booking = require("./models/Booking");
 const Trainer = require("./models/Trainer");
+const MembershipRequest = require("./models/MembershipRequest");
 
 const authRoutes = require("./routes/auth");
 const authMiddleware = require("./middleware/authMiddleware");
@@ -1540,6 +1541,92 @@ app.get(
 );
 
 
+
+/* =========================================
+   CREATE MEMBERSHIP REQUEST — CUSTOMER
+========================================= */
+
+app.post(
+    "/api/membership/request",
+    authMiddleware,
+    async (req, res) => {
+        try {
+            const { planId } = req.body;
+
+            if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
+                return res.status(400).json({
+                    message: "A valid plan is required"
+                });
+            }
+
+            // Only customers can request membership
+            if (req.user.role !== "customer") {
+                return res.status(403).json({
+                    message: "Only customers can request membership"
+                });
+            }
+
+            const plan = await Plan.findOne({
+                _id: planId,
+                active: true
+            });
+
+            if (!plan) {
+                return res.status(404).json({
+                    message: "Active plan not found"
+                });
+            }
+
+            // Prevent duplicate pending requests for the same plan
+            const existingRequest = await MembershipRequest.findOne({
+                user: req.user.id,
+                planId: plan._id,
+                status: "pending"
+            });
+
+            if (existingRequest) {
+                return res.status(409).json({
+                    message: "You already have a pending request for this plan",
+                    request: existingRequest
+                });
+            }
+
+            // Prevent a request if membership is already active
+            const now = new Date();
+
+            const activeMembership = await Membership.findOne({
+                user: req.user.id,
+                status: "active",
+                expiryDate: { $gt: now }
+            });
+
+            if (activeMembership) {
+                return res.status(409).json({
+                    message: "You already have an active membership"
+                });
+            }
+
+            const request = await MembershipRequest.create({
+                user: req.user.id,
+                planId: plan._id,
+                status: "pending"
+            });
+
+            await request.populate("planId");
+
+            return res.status(201).json({
+                message: "Membership request submitted for admin approval",
+                request
+            });
+        } catch (error) {
+            console.error("Create membership request error:", error);
+
+            return res.status(500).json({
+                message: "Server error"
+            });
+        }
+    }
+);
 
 
 /* =========================================

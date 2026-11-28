@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Choose Your Membership | IronForge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #fff;
+            min-height: 100vh;
+            padding: 30px 16px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #ff4d24;
+            text-decoration: none;
+            margin-bottom: 30px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .heading p {
+            color: #aaa;
+            margin-top: 12px;
+        }
+
+        .plan-card {
+            background: #1c1c1c;
+            border: 1px solid #383838;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        .plan-label {
+            color: #ff4d24;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 32px;
+            margin: 12px 0;
+        }
+
+        .price {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 18px 0;
+        }
+
+        .price small {
+            font-size: 14px;
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .description {
+            color: #bbb;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        h3 {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 28px;
+        }
+
+        li {
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        li::before {
+            content: "✓";
+            color: #ff4d24;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .note {
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            padding: 14px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #ff4d24;
+            color: #fff;
+            flex: 1;
+        }
+
+        .primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            border: 1px solid #555;
+            color: #fff;
+        }
+
+        .error {
+            color: #ff775e;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .success {
+            color: #65e6a3;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 500px) {
+            .plan-card {
+                padding: 22px;
+            }
+
+            h2 {
+                font-size: 26px;
+            }
+
+            .actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+
+        <a class="back-link" href="disicipline.html">
+            ← Back to Home
+        </a>
+
+        <header class="heading">
+            <h1>IRONFORGE MEMBERSHIP</h1>
+            <p>Choose the right plan for your fitness journey.</p>
+        </header>
+
+        <section class="plan-card" id="plan-card">
+
+            <p class="plan-label" id="plan-label">
+                YOUR SELECTED PLAN
+            </p>
+
+            <h2 id="plan-title">Loading plan...</h2>
+
+            <p class="price" id="plan-price"></p>
+
+            <p class="description" id="plan-description"></p>
+
+            <h3>Plan Benefits</h3>
+
+            <ul id="plan-benefits"></ul>
+
+            <p class="note">
+                Your membership request will be sent to the admin
+                for approval. This page does not process payments.
+            </p>
+
+            <div class="actions">
+
+                <button
+                    class="btn primary"
+                    id="continue-btn"
+                    type="button"
+                    disabled
+                >
+                    Loading...
+                </button>
+
+                <a
+                    class="btn secondary"
+                    href="disicipline.html"
+                >
+                    Back to Home
+                </a>
+
+            </div>
+
+            <p
+                class="error"
+                id="message"
+                role="status"
+                aria-live="polite"
+                hidden
+            ></p>
+
+        </section>
+    </main>
+
+    <script>
+        // =========================================
+        // API CONFIGURATION
+        // =========================================
+
+        const API_BASE_URL = "http://127.0.0.1:5000/api";
+
+        // =========================================
+        // DISPLAY DETAILS FOR EACH WEBSITE PLAN
+        // =========================================
+
+        const plans = {
+            "Iron Basic": {
+                label: "STARTER",
+                description:
+                    "Everything you need to start your fitness journey.",
+                benefits: [
+                    "Gym Access",
+                    "Basic Equipment",
+                    "Locker Access"
+                ]
+            },
+
+            "Iron Pro": {
+                label: "ADVANCED",
+                description:
+                    "For serious members who want faster results.",
+                benefits: [
+                    "Unlimited Gym Access",
+                    "All Group Classes",
+                    "Locker Access",
+                    "Personal Training",
+                    "Nutrition Guidance"
+                ]
+            },
+
+            "Iron Elite": {
+                label: "PREMIUM",
+                description:
+                    "The ultimate experience for maximum transformation.",
+                benefits: [
+                    "24/7 Gym Access",
+                    "All Group Classes",
+                    "Dedicated Trainer",
+                    "Custom Diet Plan",
+                    "Recovery Sessions"
+                ]
+            }
+        };
+
+        // Website display names -> database plan names.
+        // Exact website name is also checked first below.
+
+        const planNameAliases = {
+            "Iron Basic": "Basic",
+            "Iron Pro": "Pro",
+            "Iron Elite": "Premium"
+        };
+
+        // =========================================
+        // PAGE ELEMENTS AND STATE
+        // =========================================
+
+        const params = new URLSearchParams(window.location.search);
+        const selectedPlan = params.get("plan");
+
+        const message = document.getElementById("message");
+        const continueButton = document.getElementById("continue-btn");
+
+        let selectedDatabasePlan = null;
+        let requestInProgress = false;
+
+        // =========================================
+        // HELPER FUNCTIONS
+        // =========================================
+
+        function getToken() {
+            return localStorage.getItem("ironforgeToken");
+        }
+
+        function showMessage(text, type = "error") {
+            message.hidden = false;
+            message.className = type;
+            message.textContent = text;
+        }
+
+        function normalizePlanName(name) {
+            return String(name || "").trim().toLowerCase();
+        }
+
+        // =========================================
+        // DISPLAY THE SELECTED PLAN
+        // =========================================
+
+        function renderPlan(planName, databasePlan) {
+            const displayPlan = plans[planName];
+
+            document.getElementById("plan-label").textContent =
+                displayPlan.label;
+
+            document.getElementById("plan-title").textContent =
+                planName;
+
+            // Price comes from the database, not the hardcoded UI price.
+            const price = Number(databasePlan.price);
+
+            document.getElementById("plan-price").innerHTML =
+                `₹${price.toLocaleString("en-IN")} <small>/ month</small>`;
+
+            document.getElementById("plan-description").textContent =
+                displayPlan.description;
+
+            const benefitsList =
+                document.getElementById("plan-benefits");
+
+            benefitsList.replaceChildren();
+
+            displayPlan.benefits.forEach(benefit => {
+                const item = document.createElement("li");
+                item.textContent = benefit;
+                benefitsList.appendChild(item);
+            });
+        }
+
+        // =========================================
+        // LOAD PLANS FROM THE BACKEND
+        // =========================================
+
+        async function loadDatabasePlan() {
+            continueButton.disabled = true;
+            continueButton.textContent = "Loading...";
+
+            const token = getToken();
+
+            if (!token) {
+                document.getElementById("plan-title").textContent =
+                    "Login Required";
+
+                continueButton.textContent = "Login Required";
+
+                showMessage(
+                    "Please log in to your customer account before requesting a membership."
+                );
+
+                return;
+            }
+
+            if (!selectedPlan || !plans[selectedPlan]) {
+                document.getElementById("plan-title").textContent =
+                    "Plan not found";
+
+                continueButton.textContent = "Choose a Plan";
+
+                showMessage(
+                    "The selected plan is invalid. Please go back and choose a valid plan."
+                );
+
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/plans`,
+                    {
+                        method: "GET",
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Unable to load active plans."
+                    );
+                }
+
+                // IMPORTANT:
+                // Extract the actual plans array from the API response.
+                const databasePlans = Array.isArray(data.plans)
+                    ? data.plans
+                    : [];
+
+                // Look for an exact match first.
+                const aliasName =
+                    planNameAliases[selectedPlan] || selectedPlan;
+
+                const possibleNames = [
+                    selectedPlan,
+                    aliasName
+                ].map(normalizePlanName);
+
+                selectedDatabasePlan = databasePlans.find(item =>
+                    possibleNames.includes(
+                        normalizePlanName(item.name)
+                    )
+                ) || null;
+
+                if (!selectedDatabasePlan) {
+                    console.error(
+                        "Selected website plan:",
+                        selectedPlan
+                    );
+
+                    console.error(
+                        "Available active database plan names:",
+                        databasePlans.map(item => item.name)
+                    );
+
+                    document.getElementById("plan-title").textContent =
+                        "Plan not found in database";
+
+                    continueButton.textContent = "Plan Unavailable";
+
+                    showMessage(
+                        "This plan could not be matched with an active database plan. Check the actual plan names in Admin Dashboard > Plan Management."
+                    );
+
+                    return;
+                }
+
+                // Display the matched plan.
+                renderPlan(selectedPlan, selectedDatabasePlan);
+
+                continueButton.disabled = false;
+                continueButton.textContent = "Continue to Membership";
+
+                message.hidden = true;
+
+            } catch (error) {
+                console.error("Load database plan error:", error);
+
+                document.getElementById("plan-title").textContent =
+                    "Unable to Load Plan";
+
+                continueButton.disabled = true;
+                continueButton.textContent = "Unable to Load Plan";
+
+                showMessage(
+                    error.message ||
+                    "Unable to load the selected membership plan."
+                );
+            }
+        }
+
+        // =========================================
+        // SUBMIT MEMBERSHIP REQUEST
+        // =========================================
+
+        async function submitMembershipRequest() {
+            if (requestInProgress) {
+                return;
+            }
+
+            const token = getToken();
+
+            if (!token) {
+                showMessage(
+                    "Your login session is missing. Please log in again."
+                );
+                return;
+            }
+
+            if (!selectedDatabasePlan || !selectedDatabasePlan._id) {
+                showMessage(
+                    "The selected database plan is not available."
+                );
+                return;
+            }
+
+            requestInProgress = true;
+            continueButton.disabled = true;
+            continueButton.textContent = "Submitting Request...";
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/membership/request`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            planId: selectedDatabasePlan._id
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message ||
+                        "Unable to submit membership request."
+                    );
+                }
+
+                showMessage(
+                    data.message ||
+                    "Membership request submitted for admin approval.",
+                    "success"
+                );
+
+                continueButton.textContent = "Request Submitted";
+
+            } catch (error) {
+                console.error(
+                    "Membership request error:",
+                    error
+                );
+
+                showMessage(
+                    error.message ||
+                    "Something went wrong while submitting your request."
+                );
+
+                continueButton.disabled = false;
+                continueButton.textContent = "Try Again";
+
+            } finally {
+                requestInProgress = false;
+            }
+        }
+
+        // =========================================
+        // EVENT LISTENER AND INITIAL LOAD
+        // =========================================
+
+        continueButton.addEventListener(
+            "click",
+            submitMembershipRequest
+        );
+
+        loadDatabasePlan();
+    </script>
+</body>
+</html>

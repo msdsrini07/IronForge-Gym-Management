@@ -689,9 +689,72 @@
     }
 }
 
+/* ADMIN CONTROLS - MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+    .controls {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .controls .search-box,
+    .controls .filter-box,
+    .controls .refresh-btn {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* SMALL MOBILE - ADMIN SIDEBAR */
+
+@media (max-width: 480px) {
+    .admin-sidebar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .admin-nav-btn {
+        min-height: 44px;
+        padding: 12px 14px;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* KEYBOARD ACCESSIBILITY - FOCUS INDICATORS */
+
+.admin-dashboard button:focus-visible,
+.admin-sidebar button:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #ff650f;
+    outline-offset: 3px;
+}
+
+/* Smooth focus transition for form fields */
+input,
+select,
+textarea {
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #ff650f;
+    outline-offset: 3px;
+}
 
 </style>
-    </style>
+
 </head>
 
 <body>
@@ -983,6 +1046,49 @@
         </button>
     </section>
     
+<!-- MEMBERSHIP REQUESTS -->
+<section class="table-container" style="margin-bottom: 24px; padding: 24px;">
+
+    <div class="page-title">
+        <h2>Membership Requests</h2>
+        <p>Review customer membership requests and approve or reject them.</p>
+    </div>
+
+    <button
+        type="button"
+        class="refresh-btn"
+        onclick="loadMembershipRequests()"
+        style="margin-bottom: 20px;"
+    >
+        ↻ Refresh Requests
+    </button>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Plan</th>
+                    <th>Price</th>
+                    <th>Requested On</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="membershipRequestsTable">
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 20px;">
+                        Click "Refresh Requests" to load requests.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
     <!-- ASSIGN MEMBERSHIP FORM -->
     <section class="table-container" style="margin-bottom: 24px; padding: 24px;">
 
@@ -1862,6 +1968,175 @@ const selectedPlan = activePlans[selectedIndex];
     }
 }
 
+/* ============================
+   MEMBERSHIP REQUESTS
+============================ */
+
+async function loadMembershipRequests() {
+    if (!checkAdmin()) return;
+
+    const table = document.getElementById("membershipRequestsTable");
+
+    if (!table) {
+        console.error("Membership requests table not found.");
+        return;
+    }
+
+    table.innerHTML = `
+        <tr>
+            <td colspan="7" style="text-align:center; padding:20px;">
+                Loading requests...
+            </td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/admin/membership-requests`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Failed to load membership requests"
+            );
+        }
+
+        const requests = Array.isArray(data.requests)
+            ? data.requests
+            : [];
+
+        renderMembershipRequests(requests);
+
+    } catch (error) {
+        console.error("Load membership requests error:", error);
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px;">
+                    Failed to load requests.
+                </td>
+            </tr>
+        `;
+
+        showToast(error.message, "error");
+    }
+}
+
+function renderMembershipRequests(requests) {
+    const table = document.getElementById("membershipRequestsTable");
+
+    if (!requests.length) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px;">
+                    No membership requests found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    table.innerHTML = requests.map(request => {
+        const customerName = request.user?.name || "Unknown";
+        const customerEmail = request.user?.email || "-";
+        const planName = request.planId?.name || "Unknown Plan";
+        const price = request.planId?.price;
+
+        const requestedDate = request.requestedAt
+            ? formatDate(request.requestedAt)
+            : "-";
+
+        const status = request.status || "pending";
+
+        const actions = status === "pending"
+            ? `
+                <button
+                    type="button"
+                    class="refresh-btn"
+                    onclick="reviewMembershipRequest('${request._id}', 'approve')"
+                >Approve</button>
+
+                <button
+                    type="button"
+                    class="refresh-btn"
+                    onclick="reviewMembershipRequest('${request._id}', 'reject')"
+                    style="margin-left:6px;"
+                >Reject</button>
+            `
+            : "-";
+
+        return `
+            <tr>
+                <td>${escapeHtml(customerName)}</td>
+                <td>${escapeHtml(customerEmail)}</td>
+                <td>${escapeHtml(planName)}</td>
+                <td>${price != null ? "₹" + escapeHtml(String(price)) : "-"}</td>
+                <td>${escapeHtml(requestedDate)}</td>
+                <td>
+                    <span class="status ${
+                        status === "approved" ? "confirmed" :
+                        status === "rejected" ? "cancelled" : "pending"
+                    }">
+                        ${escapeHtml(status)}
+                    </span>
+                </td>
+                <td>${actions}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function reviewMembershipRequest(requestId, action) {
+    if (!checkAdmin()) return;
+
+    const actionLabel = action === "approve" ? "approve" : "reject";
+
+    const confirmed = window.confirm(
+        `Are you sure you want to ${actionLabel} this membership request?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/admin/membership-requests/${encodeURIComponent(requestId)}`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ action })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Failed to review membership request"
+            );
+        }
+
+        showToast(data.message, "success");
+
+        await loadMembershipRequests();
+        await loadMemberships();
+
+    } catch (error) {
+        console.error("Review membership request error:", error);
+        showToast(error.message, "error");
+    }
+}
 
 /* ============================
    ASSIGN MEMBERSHIP - DROPDOWNS

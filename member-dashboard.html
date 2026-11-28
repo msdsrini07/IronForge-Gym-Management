@@ -327,11 +327,33 @@
                 </div>
             </div>
 
-            <div class="dashboard-card">
-                <div class="card-icon"><i class="fa-solid fa-id-card"></i></div>
-                <h2>My Membership</h2>
-                <div id="membershipInfo"><p>Loading membership...</p></div>
-            </div>
+          
+<div class="dashboard-card">
+    <div class="card-icon"><i class="fa-solid fa-id-card"></i></div>
+    <h2>My Membership</h2>
+
+    <div id="membershipInfo">
+        <p>Loading membership...</p>
+    </div>
+
+    <div class="membership-request-action" style="margin-top: 20px;">
+        <p>Want to choose a different membership plan?</p>
+
+        
+<button
+    type="button"
+    class="booking-submit"
+    onclick="window.location.href='membership-plans.html?plan=Iron%20Basic'"
+>
+    <i class="fa-solid fa-dumbbell"></i>
+    View Membership Plans
+</button>
+
+    </div>
+
+    <p id="membershipRequestMessage" aria-live="polite"></p>
+</div>
+
 
             <div class="dashboard-card booking-card">
                 <div class="card-icon"><i class="fa-solid fa-calendar-plus"></i></div>
@@ -497,7 +519,201 @@
 
         setMinimumBookingDate();
 
-        // Load the logged-in member's current membership.
+        /* ==========================================
+   HOMEPAGE CLASS -> DASHBOARD BOOKING FORM
+========================================== */
+
+function getNextClassDate(dayName, startTime) {
+    const weekdays = {
+        sunday: 0,
+        monday: 1,
+        tuesday: 2,
+        wednesday: 3,
+        thursday: 4,
+        friday: 5,
+        saturday: 6
+    };
+
+    const targetDay =
+        weekdays[String(dayName || "").toLowerCase()];
+
+    if (targetDay === undefined || !startTime) {
+        return "";
+    }
+
+    const now = new Date();
+
+    let dayOffset =
+        (targetDay - now.getDay() + 7) % 7;
+
+    const [hours, minutes] =
+        startTime.split(":").map(Number);
+
+    const selectedMinutes = hours * 60 + minutes;
+
+    const currentMinutes =
+        now.getHours() * 60 + now.getMinutes();
+
+    // If today's class has already passed,
+    // select the same class next week.
+    if (
+        dayOffset === 0 &&
+        selectedMinutes <= currentMinutes
+    ) {
+        dayOffset = 7;
+    }
+
+    const targetDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + dayOffset
+    );
+
+    const year = targetDate.getFullYear();
+
+    const month = String(
+        targetDate.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        targetDate.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+function applyPendingClassSelection() {
+    const savedSelection = sessionStorage.getItem(
+        "ironforgePendingClassBooking"
+    );
+
+    if (!savedSelection) {
+        return;
+    }
+
+    let selectedClass;
+
+    try {
+        selectedClass = JSON.parse(savedSelection);
+    } catch (error) {
+        console.error(
+            "Invalid saved class selection:",
+            error
+        );
+
+        sessionStorage.removeItem(
+            "ironforgePendingClassBooking"
+        );
+
+        return;
+    }
+
+    const programSelect =
+        document.getElementById("bookingProgram");
+
+    const startTimeInput =
+        document.getElementById("startTime");
+
+    const endTimeInput =
+        document.getElementById("endTime");
+
+    if (
+        !bookingForm ||
+        !programSelect ||
+        !bookingDateInput ||
+        !startTimeInput
+    ) {
+        console.error("Booking form fields not found.");
+        return;
+    }
+
+    if (!selectedClass.program || !selectedClass.day) {
+        sessionStorage.removeItem(
+            "ironforgePendingClassBooking"
+        );
+
+        return;
+    }
+
+    // Add the selected program if it's missing
+    // from the existing dashboard dropdown.
+    const programExists = Array.from(
+        programSelect.options
+    ).some(option =>
+        option.value === selectedClass.program
+    );
+
+    if (!programExists) {
+        programSelect.add(
+            new Option(
+                selectedClass.program,
+                selectedClass.program
+            )
+        );
+    }
+
+    // Prefill the selected workout.
+    programSelect.value = selectedClass.program;
+
+    // Prefill the schedule start time.
+    startTimeInput.value = selectedClass.startTime || "";
+
+    // Pick the next occurrence of the selected weekday.
+    const nextDate = getNextClassDate(
+        selectedClass.day,
+        selectedClass.startTime
+    );
+
+    if (nextDate) {
+        bookingDateInput.value = nextDate;
+    }
+
+    // Select a trainer only if their name matches
+    // an actual option returned by the backend.
+    if (bookingTrainer && selectedClass.trainerName) {
+        const matchingTrainer = Array.from(
+            bookingTrainer.options
+        ).find(option => {
+            const optionName = option.textContent
+                .split("—")[0]
+                .trim()
+                .toLowerCase();
+
+            return optionName ===
+                selectedClass.trainerName.toLowerCase();
+        });
+
+        if (matchingTrainer) {
+            bookingTrainer.value = matchingTrainer.value;
+        }
+    }
+
+    // The schedule doesn't define a class duration,
+    // so the customer must choose an end time.
+    if (endTimeInput) {
+        endTimeInput.value = "";
+    }
+
+    bookingMessage.style.color = "#00f5b8";
+
+    bookingMessage.textContent =
+        `Selected class: ${selectedClass.program} — ` +
+        `${selectedClass.day}, ${selectedClass.displayTime}. ` +
+        "Please select the trainer and end time before booking.";
+
+    // Bring the booking form into view.
+    bookingForm.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    // Clear the pending selection after applying it.
+    sessionStorage.removeItem(
+        "ironforgePendingClassBooking"
+    );
+}
+       // Load the logged-in member's current membership.
         async function loadMembership() {
             try {
                 const response = await fetch(`${API_BASE_URL}/membership`, {
@@ -892,9 +1108,14 @@
         });
 
         // Initial dashboard load.
-        loadMembership();
-        loadBookings();
-        loadTrainers();
+loadMembership();
+loadBookings();
+
+// Load the trainer list first, then prefill the
+// class selected from the homepage.
+loadTrainers().then(() => {
+    applyPendingClassSelection();
+});
     </script>
 </body>
 </html>

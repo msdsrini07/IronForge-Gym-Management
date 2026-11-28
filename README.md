@@ -1,89 +1,102 @@
-
 # IronForge — Gym Management System
 
-A full-stack gym management web application that helps administrators manage gym members, memberships, trainers, workout plans, and class bookings. Customers can view their membership details and manage their workout bookings through a dedicated dashboard.
+IronForge is a full-stack gym management web application designed to simplify gym operations. Administrators can manage members, memberships, trainers, workout plans, and class bookings. Customers can access their profiles, view membership information, and manage workout bookings through a dedicated dashboard.
 
 ## Features
 
 ### Admin Dashboard
-- View and manage customer bookings.
-- Confirm and cancel bookings.
+- View and manage customer class bookings.
+- Confirm, cancel, and delete bookings.
 - View and manage member accounts.
 - Assign membership plans to customers.
 - Prevent duplicate active membership assignments.
-- Renew memberships while preserving membership history.
+- Renew memberships while preserving previous membership records.
 - Manage trainers and membership plans.
-- View membership status and expiry information.
+- Track membership status, expiry dates, and remaining days.
+- Search and filter records where supported.
 
 ### Customer Dashboard
 - View profile information.
 - View current membership details and expiry dates.
 - Browse available trainers.
-- Book workout classes.
-- View existing bookings and their status.
+- Book workout classes by selecting a trainer, workout, date, and time.
+- Add optional booking notes.
+- View existing bookings and their statuses.
 - Cancel eligible bookings.
-- Log out securely from the dashboard.
+- Log out of the dashboard.
 
 ### Membership Management
 - Validate membership and plan details.
 - Prevent renewal of cancelled memberships.
 - Prevent duplicate active memberships during renewal.
 - Preserve previous membership records.
-- Use MongoDB transactions to keep renewal changes consistent.
+- Use MongoDB transactions to keep renewal operations consistent.
 
 ## Technology Stack
 
-**Frontend**
-- HTML5
-- CSS3
-- JavaScript
-
-**Backend**
-- Node.js
-- Express.js
-- REST APIs
-- JWT-based authentication and role-based authorization
-
-**Database**
-- MongoDB Atlas
-- Mongoose
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js, Express.js |
+| API | REST APIs |
+| Database | MongoDB Atlas |
+| Database ODM | Mongoose |
+| Authentication | JSON Web Tokens (JWT) |
+| Authorization | Role-based access control |
 
 ## Project Structure
+
+The main project files are organized as follows:
 
 ```text
 pro-gym/
 ├── backend/
 │   ├── server.js
 │   ├── package.json
+│   ├── models/
+│   │   ├── Booking.js
+│   │   ├── Membership.js
+│   │   ├── Plan.js
+│   │   ├── Trainer.js
+│   │   └── User.js
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── adminMiddleware.js
+│   ├── routes/
+│   │   └── auth.js
 │   └── .env
 ├── disicipline.html
-├── README.md
-└── Other frontend files
+├── admin-dashboard.html
+├── ironforge-member-dashboard.html
+├── images/
+└── README.md
 ```
 
-*Update this structure if your actual folder and file names are different.*
+*Note: The `.env` file is created locally and should not be committed to GitHub. Adjust the structure above if any filenames differ in your current project.*
 
 ## Setup and Installation
 
-### 1. Install prerequisites
+### 1. Install the prerequisites
 
-- Install Node.js.
-- Create or configure a MongoDB Atlas database.
-- Open the project in Visual Studio Code.
+- Install [Node.js](https://nodejs.org/).
+- Configure a [MongoDB Atlas](https://www.mongodb.com/atlas) database.
+- Install [Visual Studio Code](https://code.visualstudio.com/).
+- Clone or download the IronForge project.
 
 ### 2. Install backend dependencies
 
-Open a terminal inside the backend folder and run:
+Open a terminal in Visual Studio Code and navigate to the backend folder:
 
 ```bash
+cd backend
 npm install
 ```
 
 ### 3. Configure environment variables
 
-Create a `.env` file inside the `backend` folder.
+Create a file named `.env` inside the `backend` folder.
 
-Add your own MongoDB connection string and a strong JWT secret:
+Add the following variables using your own credentials:
 
 ```env
 MONGO_URI=YOUR_MONGODB_CONNECTION_STRING
@@ -91,9 +104,9 @@ PORT=5000
 JWT_SECRET=YOUR_PRIVATE_RANDOM_SECRET
 ```
 
-Replace the placeholders with your own values. Never commit `.env` to a public repository or share database credentials.
+Replace the placeholder values with your actual configuration. Use a strong, private JWT secret and ensure your MongoDB connection string is kept confidential.
 
-### 4. Start the backend
+### 4. Start the backend server
 
 From the backend folder, run:
 
@@ -101,41 +114,48 @@ From the backend folder, run:
 npm start
 ```
 
-The backend should connect to MongoDB and start on:
+When the configuration is correct, the backend should connect to MongoDB and run at:
 
 ```text
 http://localhost:5000
 ```
 
+You can check the root endpoint in your browser to confirm that the server is responding.
+
 ### 5. Open the frontend
 
-Open the project's main frontend page, `disicipline.html`, using your configured local development server.
+Open the project in Visual Studio Code and launch the main frontend page, `disicipline.html`, using your configured local development server, such as the Live Server extension.
 
-Ensure the frontend API URL matches the backend address.
+Ensure the frontend API base URL matches the backend address:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:5000/api";
+```
 
 ## Testing
 
-The following flows have been manually checked during development:
+The following workflows have been manually checked during development:
 
-- Admin booking confirmation and customer-side status synchronization.
-- Customer booking cancellation and admin-side status synchronization.
-- Membership details consistency between admin and customer dashboards.
+- Admin booking confirmation, cancellation, and deletion.
+- Customer booking cancellation and booking status synchronization.
+- Membership details across the admin and customer dashboards.
 - Duplicate membership assignment prevention.
-- Membership renewal and previous-record preservation.
+- Membership renewal and preservation of previous records.
 - Admin and customer logout navigation.
-- Responsive dashboard layout.
+- Dashboard layout and responsive styling.
 
 ## Security Notes
 
-- Keep database credentials and JWT secrets private.
-- Store private environment variables in `.env`.
-- Use role-based authorization for administrative endpoints.
-- Do not commit passwords, private keys, access tokens, or other secrets.
+- Keep MongoDB credentials and JWT secrets private.
+- Store sensitive configuration in the local `.env` file.
+- Never commit `.env`, passwords, private keys, or access tokens.
+- Protect administrative API endpoints with authentication and role-based authorization.
+- Validate incoming data on the backend instead of relying only on frontend validation.
 
 ## Future Improvements
 
 - Automated backend and integration tests.
-- Deployment with secure production environment variables.
+- Secure production deployment.
 - Improved monitoring and error logging.
 - Additional customer membership and payment workflows.
 
