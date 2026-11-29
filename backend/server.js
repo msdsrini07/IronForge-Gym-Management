@@ -71,6 +71,82 @@ app.get("/api/profile", authMiddleware, async (req, res) => {
     }
 });
 
+
+// ======================================================
+// CREATE MEMBERSHIP REQUEST - CUSTOMER
+// ======================================================
+
+app.post("/api/membership/request", authMiddleware, async (req, res) => {
+    try {
+        const { planId } = req.body;
+
+        if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
+            return res.status(400).json({
+                message: "Valid membership plan ID is required"
+            });
+        }
+
+        const user = await User.findById(req.user.id);
+
+        if (!user || user.role !== "customer") {
+            return res.status(403).json({
+                message: "Only customers can request membership"
+            });
+        }
+
+        const plan = await Plan.findById(planId);
+
+        if (!plan || plan.active !== true) {
+            return res.status(404).json({
+                message: "Selected plan not found or inactive"
+            });
+        }
+
+        const activeMembership = await Membership.findOne({
+            user: req.user.id,
+            status: "active",
+            expiryDate: { $gt: new Date() }
+        });
+
+        if (activeMembership) {
+            return res.status(409).json({
+                message: "You already have an active membership"
+            });
+        }
+
+        const existingRequest = await MembershipRequest.findOne({
+            user: req.user.id,
+            status: "pending"
+        });
+
+        if (existingRequest) {
+            return res.status(409).json({
+                message: "You already have a pending membership request"
+            });
+        }
+
+        const request = await MembershipRequest.create({
+            user: req.user.id,
+            planId: plan._id
+        });
+
+        await request.populate("planId");
+
+        return res.status(201).json({
+            message: "Membership request submitted successfully",
+            request
+        });
+
+    } catch (error) {
+        console.error("Membership request error:", error);
+
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
+});
+
+
 // GET CURRENT USER MEMBERSHIP
 app.get("/api/membership", authMiddleware, async (req, res) => {
     try {
