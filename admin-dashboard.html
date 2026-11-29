@@ -753,6 +753,132 @@ textarea:focus-visible {
     outline-offset: 3px;
 }
 
+
+/* =================================
+   CREATE CUSTOMER FORM - IRONFORGE
+================================= */
+
+#createCustomerForm {
+    width: 100%;
+}
+
+#createCustomerForm .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+#createCustomerForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+#createCustomerForm .form-group label {
+    color: #f1f1f1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#createCustomerForm input,
+#createCustomerForm select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+
+    background: #191919;
+    color: #ffffff;
+
+    border: 1px solid #383838;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-family: inherit;
+
+    outline: none;
+    transition: 0.25s ease;
+}
+
+#createCustomerForm input::placeholder {
+    color: #888888;
+}
+
+#createCustomerForm input:focus,
+#createCustomerForm select:focus {
+    border-color: #ff5a1f;
+    box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.12);
+}
+
+#createCustomerForm select {
+    cursor: pointer;
+}
+
+#createCustomerForm select option {
+    background: #191919;
+    color: #ffffff;
+}
+
+#createCustomerForm input[type="date"] {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+/* CREATE CUSTOMER BUTTON */
+
+#createCustomerBtn {
+    min-height: 46px;
+    padding: 12px 24px;
+
+    background: #ff5a1f;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+#createCustomerBtn:hover {
+    background: #e9470d;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 90, 31, 0.2);
+}
+
+#createCustomerBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    #createCustomerForm .form-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    #createCustomerForm .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    #createCustomerBtn {
+        width: 100%;
+    }
+}
+
 </style>
 
 </head>
@@ -930,58 +1056,176 @@ textarea:focus-visible {
 
 
             <!-- 2. MEMBER MANAGEMENT -->
-            <section id="membersSection" class="admin-section">
 
-                <div class="page-title">
-                    <h1>Member Management</h1>
-                    <p>View and manage gym member accounts.</p>
+<section id="membersSection" class="admin-section">
+
+    <div class="page-title">
+        <h1>Member Management</h1>
+        <p>Create, view and manage gym member accounts.</p>
+    </div>
+
+    <!-- CREATE CUSTOMER + MEMBERSHIP -->
+
+    <section class="table-container"
+             style="margin-bottom: 24px; padding: 24px;">
+
+        <div class="page-title">
+            <h2>Create Customer Account</h2>
+            <p>
+                Create a customer account and assign a membership plan
+                in one click.
+            </p>
+        </div>
+
+        <form id="createCustomerForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="createCustomerName">
+                        Customer Name *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="createCustomerName"
+                        name="name"
+                        placeholder="Enter customer name"
+                        required
+                        maxlength="100"
+                    >
                 </div>
 
-                <section class="table-container">
+                <div class="form-group">
+                    <label for="createCustomerEmail">
+                        Email Address *
+                    </label>
 
-                    <div style="padding: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input
+                        type="email"
+                        id="createCustomerEmail"
+                        name="email"
+                        placeholder="Enter customer email"
+                        required
+                    >
+                </div>
 
-                        <input
-                            id="memberSearch"
-                            class="search-box"
-                            type="text"
-                            placeholder="Search member name or email..."
-                            oninput="filterMembers()"
-                        >
+                <div class="form-group">
+                    <label for="createCustomerPassword">
+                        Login Password *
+                    </label>
 
-                        <button
-                            class="refresh-btn"
-                            type="button"
-                            onclick="loadMembers()"
-                        >
-                            ↻ Refresh Members
-                        </button>
+                    <input
+                        type="password"
+                        id="createCustomerPassword"
+                        name="password"
+                        placeholder="Minimum 6 characters"
+                        minlength="6"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
 
-                    </div>
+                <div class="form-group">
+                    <label for="createCustomerPlan">
+                        Select Membership Plan *
+                    </label>
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Member Name</th>
-                                <th>Email</th>
-                                <th>Account ID</th>
-                                <th>Role</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+                    <select
+                        id="createCustomerPlan"
+                        name="planId"
+                        required
+                    >
+                        <option value="">
+                            Loading membership plans...
+                        </option>
+                    </select>
+                </div>
 
-                        <tbody id="membersTable">
-                            <tr>
-                                <td colspan="4" class="message-row">
-                                    Click Member Management to load members.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="form-group">
+                    <label for="createCustomerStartDate">
+                        Membership Start Date *
+                    </label>
 
-                </section>
+                    <input
+                        type="date"
+                        id="createCustomerStartDate"
+                        name="startDate"
+                        required
+                    >
+                </div>
 
-            </section>
+            </div>
+
+            <div style="margin-top: 22px;">
+
+                <button
+                    type="submit"
+                    id="createCustomerBtn"
+                >
+                    + Create Customer & Assign Membership
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- EXISTING MEMBER TABLE -->
+
+    <section class="table-container">
+
+        <div style="padding: 20px;
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;">
+
+            <input
+                id="memberSearch"
+                class="search-box"
+                type="text"
+                placeholder="Search member name or email..."
+                oninput="filterMembers()"
+            >
+
+            <button
+                class="refresh-btn"
+                type="button"
+                onclick="loadMembers()"
+            >
+                ↻ Refresh Members
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Member Name</th>
+                    <th>Email</th>
+                    <th>Account ID</th>
+                    <th>Role / Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="membersTable">
+
+                <tr>
+                    <td colspan="5" class="message-row">
+                        Click Member Management to load members.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</section>
 
 
             <!-- 3. MEMBERSHIP MANAGEMENT -->
@@ -1568,7 +1812,7 @@ async function loadMembers() {
 
     table.innerHTML = `
         <tr>
-            <td colspan="4" class="message-row loading">
+            <td colspan="5" class="message-row loading">
                 Loading members...
             </td>
         </tr>
@@ -1599,7 +1843,7 @@ async function loadMembers() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="4" class="message-row">
+                <td colspan="5" class="message-row">
                     Failed to load members.
                 </td>
             </tr>
@@ -1707,53 +1951,148 @@ async function toggleMemberStatus(userId, isActive) {
 }
 
 
-
 /* ============================
    MEMBERSHIP MANAGEMENT
 ============================ */
 
 let allMemberships = [];
 
+
+/* GET MEMBERSHIP STATUS */
+
+function getMembershipState(membership) {
+
+    const status = String(
+        membership.status || "active"
+    ).toLowerCase();
+
+    if (status === "cancelled") {
+        return "cancelled";
+    }
+
+    const expiryDate = membership.expiryDate
+        ? new Date(membership.expiryDate)
+        : null;
+
+    if (status === "expired") {
+        return "expired";
+    }
+
+    if (expiryDate && !isNaN(expiryDate.getTime())) {
+
+        const remainingMilliseconds =
+            expiryDate.getTime() - Date.now();
+
+        if (remainingMilliseconds <= 0) {
+            return "expired";
+        }
+
+        const remainingDays = Math.ceil(
+            remainingMilliseconds / (1000 * 60 * 60 * 24)
+        );
+
+        if (remainingDays <= 7) {
+            return "expiring_soon";
+        }
+    }
+
+    return status;
+}
+
+
+/* LOAD MEMBERSHIPS */
+
 async function loadMemberships() {
+
     if (!checkAdmin()) return;
 
     const table = document.getElementById("membershipsTable");
 
+    if (!table) return;
+
     table.innerHTML = `
         <tr>
-            <td colspan="7" class="message-row loading">
+            <td colspan="8" class="message-row loading">
                 Loading memberships...
             </td>
         </tr>
     `;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/admin/members`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${getToken()}`,
-                "Content-Type": "application/json"
-            }
-        });
 
-        const data = await response.json();
+        const token = getToken();
 
-        if (!response.ok) {
-            throw new Error(data.message || "Failed to load memberships");
+        if (!token) {
+            throw new Error("Authentication token missing.");
         }
 
-        allMemberships = Array.isArray(data.members) ? data.members : [];
+        const [membershipResponse, membersResponse] =
+            await Promise.all([
 
-        updateMembershipStats(allMemberships);
+                fetch(`${API_BASE_URL}/admin/memberships`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json"
+                    }
+                }),
+
+                fetch(`${API_BASE_URL}/admin/members`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json"
+                    }
+                })
+
+            ]);
+
+        const membershipData = await membershipResponse.json();
+        const membersData = await membersResponse.json();
+
+        if (!membershipResponse.ok) {
+            throw new Error(
+                membershipData.message ||
+                "Failed to load memberships."
+            );
+        }
+
+        if (!membersResponse.ok) {
+            throw new Error(
+                membersData.message ||
+                "Failed to load members."
+            );
+        }
+
+        allMemberships = Array.isArray(membershipData.memberships)
+            ? membershipData.memberships
+            : [];
+
+        allMembers = Array.isArray(membersData.members)
+            ? membersData.members
+            : [];
+
+        updateMembershipStats();
+
         filterMemberships();
 
+        console.log(
+            "Memberships loaded:",
+            allMemberships.length
+        );
+
     } catch (error) {
+
         console.error("Load memberships error:", error);
+
+        allMemberships = [];
+
+        updateMembershipStats();
 
         table.innerHTML = `
             <tr>
-                <td colspan="7" class="message-row">
-                    Failed to load memberships.
+                <td colspan="8" class="message-row">
+                    ${escapeHtml(error.message)}
                 </td>
             </tr>
         `;
@@ -1762,56 +2101,140 @@ async function loadMemberships() {
     }
 }
 
-function updateMembershipStats(members) {
-    document.getElementById("membershipTotal").textContent = members.length;
+
+/* MEMBERSHIP STATISTICS */
+
+function updateMembershipStats() {
+
+    const customers = allMembers.filter(
+        member =>
+            String(member.role || "").toLowerCase() === "customer"
+    );
+
+    const activeCount = allMemberships.filter(
+        membership =>
+            getMembershipState(membership) === "active"
+    ).length;
+
+    const expiringCount = allMemberships.filter(
+        membership =>
+            getMembershipState(membership) === "expiring_soon"
+    ).length;
+
+    const expiredCount = allMemberships.filter(
+        membership =>
+            getMembershipState(membership) === "expired"
+    ).length;
+
+    document.getElementById("membershipTotal").textContent =
+        customers.length;
 
     document.getElementById("membershipActive").textContent =
-        members.filter(m => m.membership?.status === "active").length;
+        activeCount;
 
     document.getElementById("membershipExpiring").textContent =
-        members.filter(m =>
-            m.membership?.expiryStatus === "expiring_soon"
-        ).length;
+        expiringCount;
 
     document.getElementById("membershipExpired").textContent =
-        members.filter(m => m.membership?.status === "expired").length;
+        expiredCount;
 }
 
+
+/* SEARCH AND FILTER MEMBERSHIPS */
+
 function filterMemberships() {
+
     const search = (
         document.getElementById("membershipSearch").value || ""
     ).trim().toLowerCase();
 
-    const status = document.getElementById("membershipStatusFilter").value;
+    const selectedStatus =
+        document.getElementById("membershipStatusFilter").value;
 
-    const filtered = allMemberships.filter(member => {
-        const matchesSearch =
-            (member.name || "").toLowerCase().includes(search) ||
-            (member.email || "").toLowerCase().includes(search);
+    let filteredMemberships = [];
 
-        const membership = member.membership;
-        let matchesStatus = true;
+    if (selectedStatus === "none") {
 
-        if (status === "none") {
-            matchesStatus = !membership;
-        } else if (status === "expiring_soon") {
-            matchesStatus =
-                membership?.expiryStatus === "expiring_soon";
-        } else if (status !== "all") {
-            matchesStatus = membership?.status === status;
-        }
+        filteredMemberships = allMembers
+            .filter(member => {
 
-        return matchesSearch && matchesStatus;
-    });
+                const isCustomer =
+                    String(member.role || "").toLowerCase() === "customer";
 
-    renderMemberships(filtered);
+                return isCustomer && !member.membership;
+
+            })
+            .map(member => ({
+                _noMembership: true,
+                user: {
+                    name: member.name,
+                    email: member.email
+                }
+            }));
+
+    } else {
+
+        filteredMemberships = allMemberships.filter(
+            membership => {
+
+                const user = membership.user || {};
+
+                const name = String(
+                    user.name || ""
+                ).toLowerCase();
+
+                const email = String(
+                    user.email || ""
+                ).toLowerCase();
+
+                const matchesSearch =
+                    name.includes(search) ||
+                    email.includes(search);
+
+                const state = getMembershipState(membership);
+
+                const matchesStatus =
+                    selectedStatus === "all" ||
+                    state === selectedStatus;
+
+                return matchesSearch && matchesStatus;
+
+            }
+        );
+
+    }
+
+    if (selectedStatus === "none") {
+
+        filteredMemberships = filteredMemberships.filter(item => {
+
+            const name = String(
+                item.user.name || ""
+            ).toLowerCase();
+
+            const email = String(
+                item.user.email || ""
+            ).toLowerCase();
+
+            return name.includes(search) ||
+                email.includes(search);
+
+        });
+
+    }
+
+    renderMemberships(filteredMemberships);
 }
 
 
-function renderMemberships(members) {
+/* RENDER MEMBERSHIP TABLE */
+
+function renderMemberships(memberships) {
+
     const table = document.getElementById("membershipsTable");
 
-    if (!members.length) {
+    if (!memberships.length) {
+
         table.innerHTML = `
             <tr>
                 <td colspan="8" class="message-row">
@@ -1819,154 +2242,146 @@ function renderMemberships(members) {
                 </td>
             </tr>
         `;
+
         return;
     }
 
-    table.innerHTML = members.map(member => {
-        const membership = member.membership;
+    table.innerHTML = memberships.map(membership => {
 
-        const planName = membership?.planId?.name ||
-            membership?.plan || "No Plan";
+        const user = membership.user || {};
 
-        const status = (
-            membership?.expiryStatus ||
-            membership?.status ||
-            "No Membership"
-        ).toLowerCase();
+        const customerName = membership._noMembership
+            ? user.name || "Unknown"
+            : user.name || "Unknown";
 
-        const statusClass =
-            status === "active" ? "confirmed" :
-            status === "expiring_soon" ? "pending" :
-            ["expired", "cancelled"].includes(status)
-                ? "cancelled" : "";
+        const customerEmail = user.email || "-";
 
-        const canRenew =
-            membership &&
-            membership.membershipId &&
-            ["active", "expired"].includes(membership.status);
+        if (membership._noMembership) {
+
+            return `
+                <tr>
+
+                    <td>${escapeHtml(customerName)}</td>
+
+                    <td>${escapeHtml(customerEmail)}</td>
+
+                    <td>-</td>
+
+                    <td>-</td>
+
+                    <td>-</td>
+
+                    <td>
+                        <span class="status status-completed">
+                            No Membership
+                        </span>
+                    </td>
+
+                    <td>-</td>
+
+                    <td>-</td>
+
+                </tr>
+            `;
+
+        }
+
+        const planName =
+            membership.planId?.name ||
+            membership.plan ||
+            "-";
+
+        const startDate = formatDate(
+            membership.startDate
+        );
+
+        const expiryDate = formatDate(
+            membership.expiryDate
+        );
+
+        const state = getMembershipState(membership);
+
+        const statusLabels = {
+            active: "Active",
+            expiring_soon: "Expiring Soon",
+            expired: "Expired",
+            cancelled: "Cancelled"
+        };
+
+        const statusClasses = {
+            active: "status-confirmed",
+            expiring_soon: "status-pending",
+            expired: "status-cancelled",
+            cancelled: "status-cancelled"
+        };
+
+        const expiry = membership.expiryDate
+            ? new Date(membership.expiryDate)
+            : null;
+
+        let remainingDays = "-";
+
+        if (expiry && !isNaN(expiry.getTime())) {
+
+            const difference =
+                expiry.getTime() - Date.now();
+
+            remainingDays = difference <= 0
+                ? "0 days"
+                : `${Math.ceil(
+                    difference / (1000 * 60 * 60 * 24)
+                )} days`;
+        }
 
         return `
             <tr>
-                <td>${escapeHtml(member.name || "Unnamed Member")}</td>
-                <td>${escapeHtml(member.email || "-")}</td>
-                <td>${escapeHtml(planName)}</td>
-                <td>${membership?.startDate
-                    ? formatDate(membership.startDate) : "-"}</td>
-                <td>${membership?.expiryDate
-                    ? formatDate(membership.expiryDate) : "-"}</td>
+
                 <td>
-                    <span class="status ${statusClass}">
-                        ${escapeHtml(status.replaceAll("_", " "))}
+                    <div class="customer-name">
+                        ${escapeHtml(customerName)}
+                    </div>
+                </td>
+
+                <td>
+                    ${escapeHtml(customerEmail)}
+                </td>
+
+                <td>
+                    <span class="program">
+                        ${escapeHtml(planName)}
                     </span>
                 </td>
-                <td>${membership
-                    ? Number(membership.remainingDays ?? 0)
-                    : "-"}</td>
+
                 <td>
-                    ${canRenew ? `
-                        <button
-                            type="button"
-                            class="refresh-btn"
-                            onclick="renewMembership('${escapeHtml(membership.membershipId)}')"
-                        >
-                            Renew
-                        </button>
-                    ` : "-"}
+                    ${escapeHtml(startDate)}
                 </td>
+
+                <td>
+                    ${escapeHtml(expiryDate)}
+                </td>
+
+                <td>
+                    <span class="status ${
+                        statusClasses[state] || "status-completed"
+                    }">
+                        ${escapeHtml(
+                            statusLabels[state] || state
+                        )}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHtml(remainingDays)}
+                </td>
+
+                <td>-</td>
+
             </tr>
         `;
+
     }).join("");
 }
 
-async function renewMembership(membershipId) {
-    if (!checkAdmin()) return;
-
-    const member = allMemberships.find(
-        item => item.membership?.membershipId === membershipId
-    );
-
-    if (!member) {
-        showToast("Membership details not found. Refresh and try again.", "error");
-        return;
-    }
-
-    const planSelect = document.getElementById("membershipPlan");
-
-    // Load plans if the dropdown is empty.
-    if (!planSelect.options.length || !allPlans.length) {
-        await loadAssignmentDropdowns();
-    }
-
-    const activePlans = allPlans.filter(plan => plan.active === true);
-
-    if (!activePlans.length) {
-        showToast("No active plans available for renewal.", "error");
-        return;
-    }
-
-    const planNames = activePlans.map(
-        plan => `${plan.name} - ₹${plan.price} (${plan.duration} days)`
-    );
-
-    const choice = window.prompt(
-        "Choose a plan number to renew:\n" +
-        planNames.map((name, index) => `${index + 1}. ${name}`).join("\n")
-    );
-
-    if (choice === null) return;
-
-   const selectedIndex = Number.parseInt(choice.trim(), 10) - 1;
-
-if (
-    choice.trim() === "" ||
-    !Number.isInteger(selectedIndex) ||
-    selectedIndex < 0 ||
-    selectedIndex >= activePlans.length
-) {
-    showToast("Invalid plan selection.", "error");
-    return;
-}
-
-const selectedPlan = activePlans[selectedIndex];
-
-    const confirmed = window.confirm(
-        `Renew ${member.name}'s membership with ${selectedPlan.name}?\n\n` +
-        "The current membership will be preserved in history."
-    );
-
-    if (!confirmed) return;
-
-    try {
-        const response = await fetch(
-            `${API_BASE_URL}/membership/${encodeURIComponent(membershipId)}/renew`,
-            {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${getToken()}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    planId: selectedPlan._id
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Membership renewal failed");
-        }
-
-        showToast(data.message || "Membership renewed successfully!", "success");
-
-        await loadMemberships();
-        await loadAssignmentDropdowns();
-
-    } catch (error) {
-        console.error("Renew membership error:", error);
-        showToast(error.message, "error");
-    }
-}
 
 /* ============================
    MEMBERSHIP REQUESTS
@@ -2139,98 +2554,321 @@ async function reviewMembershipRequest(requestId, action) {
 }
 
 /* ============================
-   ASSIGN MEMBERSHIP - DROPDOWNS
+   ASSIGNMENT + CREATE DROPDOWNS
 ============================ */
 
 async function loadAssignmentDropdowns() {
+
     if (!checkAdmin()) return;
 
-    const userSelect = document.getElementById("membershipUser");
-    const planSelect = document.getElementById("membershipPlan");
+    const userSelect =
+        document.getElementById("membershipUser");
+
+    const planSelect =
+        document.getElementById("membershipPlan");
+
+    const createPlanSelect =
+        document.getElementById("createCustomerPlan");
 
     try {
-        // Load customers from the existing members API
-        const membersResponse = await fetch(
-            `${API_BASE_URL}/admin/members`,
-            {
-                headers: {
-                    "Authorization": `Bearer ${getToken()}`,
-                    "Content-Type": "application/json"
-                }
-            }
-        );
+
+        const [membersResponse, plansResponse] =
+            await Promise.all([
+
+                fetch(`${API_BASE_URL}/admin/members`, {
+                    headers: {
+                        "Authorization": `Bearer ${getToken()}`,
+                        "Content-Type": "application/json"
+                    }
+                }),
+
+                fetch(`${API_BASE_URL}/admin/plans`, {
+                    headers: {
+                        "Authorization": `Bearer ${getToken()}`,
+                        "Content-Type": "application/json"
+                    }
+                })
+
+            ]);
 
         const membersData = await membersResponse.json();
+        const plansData = await plansResponse.json();
 
         if (!membersResponse.ok) {
             throw new Error(
-                membersData.message || "Failed to load customers"
+                membersData.message || "Failed to load customers."
             );
         }
-
-        const customers = (membersData.members || [])
-            .filter(member => member.role === "customer" && member.isActive !== false);
-
-        userSelect.innerHTML = `
-            <option value="">Choose a member</option>
-            ${customers.map(member => `
-                <option value="${escapeHtml(member.userId)}">
-                    ${escapeHtml(member.name || "Unnamed Member")} - ${escapeHtml(member.email || "")}
-                </option>
-            `).join("")}
-        `;
-
-        // Load membership plans from the existing plans API
-        const plansResponse = await fetch(
-            `${API_BASE_URL}/admin/plans`,
-            {
-                headers: {
-                    "Authorization": `Bearer ${getToken()}`,
-                    "Content-Type": "application/json"
-                }
-            }
-        );
-
-        const plansData = await plansResponse.json();
 
         if (!plansResponse.ok) {
             throw new Error(
-                plansData.message || "Failed to load plans"
+                plansData.message || "Failed to load plans."
             );
         }
 
-        const activePlans = (plansData.plans || [])
-            .filter(plan => plan.active === true);
+        const customers = (
+            Array.isArray(membersData.members)
+                ? membersData.members
+                : []
+        ).filter(member =>
+            String(member.role || "").toLowerCase() === "customer" &&
+            member.isActive !== false
+        );
 
-        allPlans = plansData.plans || [];
+        allPlans = Array.isArray(plansData.plans)
+            ? plansData.plans
+            : [];
 
-        planSelect.innerHTML = `
+        const activePlans = allPlans.filter(
+            plan => plan.active === true
+        );
+
+
+        /* ASSIGN MEMBERSHIP - CUSTOMER DROPDOWN */
+
+        if (userSelect) {
+
+            userSelect.innerHTML = `
+                <option value="">Choose a member</option>
+
+                ${customers.map(member => `
+                    <option value="${escapeHtml(member.userId)}">
+                        ${escapeHtml(member.name || "Unnamed Member")}
+                        - ${escapeHtml(member.email || "")}
+                    </option>
+                `).join("")}
+            `;
+
+            if (!customers.length) {
+                userSelect.innerHTML = `
+                    <option value="">
+                        No active customers available
+                    </option>
+                `;
+            }
+        }
+
+
+        /* ASSIGN MEMBERSHIP - PLAN DROPDOWN */
+
+        const planOptions = `
             <option value="">Choose a membership plan</option>
+
             ${activePlans.map(plan => `
                 <option value="${escapeHtml(plan._id)}">
-                    ${escapeHtml(plan.name)} - ₹${Number(plan.price).toLocaleString("en-IN")} (${Number(plan.duration)} days)
+                    ${escapeHtml(plan.name)}
+                    - ₹${Number(plan.price).toLocaleString("en-IN")}
+                    (${Number(plan.duration)} days)
                 </option>
             `).join("")}
         `;
 
-        if (customers.length === 0) {
-            userSelect.innerHTML = `
-                <option value="">No active customers available</option>
-            `;
+        if (planSelect) {
+
+            planSelect.innerHTML = planOptions;
+
+            if (!activePlans.length) {
+                planSelect.innerHTML = `
+                    <option value="">No active plans available</option>
+                `;
+            }
         }
 
-        if (activePlans.length === 0) {
-            planSelect.innerHTML = `
-                <option value="">No active plans available</option>
-            `;
+
+        /* CREATE CUSTOMER - PLAN DROPDOWN */
+
+        if (createPlanSelect) {
+
+            createPlanSelect.innerHTML = planOptions;
+
+            if (!activePlans.length) {
+                createPlanSelect.innerHTML = `
+                    <option value="">No active plans available</option>
+                `;
+            }
         }
 
     } catch (error) {
-        console.error("Assignment dropdown error:", error);
+
+        console.error("Dropdown loading error:", error);
+
         showToast(error.message, "error");
     }
 }
 
+/* =========================================
+   CREATE CUSTOMER + ASSIGN MEMBERSHIP
+   ONE CLICK SUBMIT
+========================================= */
+
+const createCustomerForm =
+    document.getElementById("createCustomerForm");
+
+
+function getLocalDateValue() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(
+        today.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        today.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+/* SET DEFAULT MEMBERSHIP START DATE */
+
+document.getElementById("createCustomerStartDate").value =
+    getLocalDateValue();
+
+
+createCustomerForm.addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!checkAdmin()) return;
+
+        const name =
+            document.getElementById("createCustomerName").value.trim();
+
+        const email =
+            document.getElementById("createCustomerEmail").value.trim();
+
+        const password =
+            document.getElementById("createCustomerPassword").value;
+
+        const planId =
+            document.getElementById("createCustomerPlan").value;
+
+        const startDate =
+            document.getElementById("createCustomerStartDate").value;
+
+        const createButton =
+            document.getElementById("createCustomerBtn");
+
+
+        if (!name || !email || !password || !planId || !startDate) {
+
+            showToast(
+                "Please fill in all customer and membership details.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (password.length < 6) {
+
+            showToast(
+                "Password must contain at least 6 characters.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        try {
+
+            createButton.disabled = true;
+
+            createButton.textContent = "Creating Customer...";
+
+
+            const response = await fetch(
+                `${API_BASE_URL}/admin/members/create-with-membership`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Authorization": `Bearer ${getToken()}`,
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        password,
+                        planId,
+                        startDate
+                    })
+                }
+            );
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    "Failed to create customer account."
+                );
+
+            }
+
+
+            showToast(
+                data.message ||
+                "Customer and membership created successfully!",
+                "success"
+            );
+
+
+            /* RESET FORM */
+
+            createCustomerForm.reset();
+
+            document.getElementById("createCustomerStartDate").value =
+                getLocalDateValue();
+
+
+            /* AUTOMATICALLY REFRESH TABLES + DROPDOWNS */
+
+            await Promise.all([
+
+                loadMembers(),
+
+                loadMemberships(),
+
+                loadAssignmentDropdowns()
+
+            ]);
+
+
+        } catch (error) {
+
+            console.error(
+                "Create customer error:",
+                error
+            );
+
+            showToast(
+                error.message,
+                "error"
+            );
+
+        } finally {
+
+            createButton.disabled = false;
+
+            createButton.textContent =
+                "+ Create Customer & Assign Membership";
+
+        }
+
+    }
+);
 
 /* ============================
    MEMBERSHIP EXPIRY PREVIEW
@@ -3349,10 +3987,16 @@ document.querySelectorAll(".admin-sidebar .admin-nav-btn").forEach(button => {
         }
 
         if (targetId === "membersSection") {
-            if (typeof loadMembers === "function") {
-                loadMembers();
-            }
-        }
+
+    if (typeof loadMembers === "function") {
+        loadMembers();
+    }
+
+    if (typeof loadAssignmentDropdowns === "function") {
+        loadAssignmentDropdowns();
+    }
+
+}
 
        
 if (targetId === "membershipsSection") {
@@ -3451,7 +4095,7 @@ async function loadPlans() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="7" class="message-row">
+                <td colspan="8" class="message-row">
                     Failed to load plans. Please refresh.
                 </td>
             </tr>
