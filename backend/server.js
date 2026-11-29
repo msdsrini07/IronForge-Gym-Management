@@ -7,10 +7,10 @@ const bcrypt = require("bcryptjs");
 
 const User = require("./models/User");
 const Membership = require("./models/Membership");
+const MembershipRequest = require("./models/MembershipRequest");
 const Plan = require("./models/Plan");
 const Booking = require("./models/Booking");
 const Trainer = require("./models/Trainer");
-const MembershipRequest = require("./models/MembershipRequest");
 
 const authRoutes = require("./routes/auth");
 const authMiddleware = require("./middleware/authMiddleware");
@@ -283,151 +283,6 @@ app.post("/api/membership", authMiddleware, adminMiddleware, async (req, res) =>
         });
     }
 });
-
-/* ============================
-   RENEW MEMBERSHIP — ADMIN
-   Preserves remaining membership time
-============================ */
-
-
-/* ============================
-   RENEW MEMBERSHIP — ADMIN
-   Prevents duplicate active memberships
-   Preserves membership history
-============================ */
-
-app.post(
-    "/api/membership/:membershipId/renew",
-    authMiddleware,
-    adminMiddleware,
-    async (req, res) => {
-        try {
-            const { membershipId } = req.params;
-            const { planId } = req.body;
-
-            // 1. Validate membership ID
-            if (!mongoose.Types.ObjectId.isValid(membershipId)) {
-                return res.status(400).json({
-                    message: "Invalid membership ID"
-                });
-            }
-
-            // 2. Validate plan ID
-            if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
-                return res.status(400).json({
-                    message: "Valid plan ID is required"
-                });
-            }
-
-            // 3. Find the current membership
-            const currentMembership =
-                await Membership.findById(membershipId);
-
-            if (!currentMembership) {
-                return res.status(404).json({
-                    message: "Membership not found"
-                });
-            }
-
-            // 4. Prevent renewal of cancelled memberships
-            if (currentMembership.status === "cancelled") {
-                return res.status(400).json({
-                    message: "Cancelled memberships cannot be renewed"
-                });
-            }
-
-            const now = new Date();
-
-            // 5. Prevent duplicate renewal if another valid
-            // active membership already exists for this customer
-            const existingActiveMembership =
-                await Membership.findOne({
-                    user: currentMembership.user,
-                    status: "active",
-                    expiryDate: { $gt: now },
-                    _id: { $ne: currentMembership._id }
-                });
-
-            if (existingActiveMembership) {
-                return res.status(409).json({
-                    message:
-                        "This member already has another active membership. Duplicate renewal is not allowed."
-                });
-            }
-
-            // 6. Validate the selected plan
-            const plan = await Plan.findById(planId);
-
-            if (!plan || plan.active !== true) {
-                return res.status(400).json({
-                    message:
-                        "Please select an active membership plan"
-                });
-            }
-
-            // 7. Validate plan duration
-            const duration = Number(plan.duration);
-
-            if (!Number.isFinite(duration) || duration <= 0) {
-                return res.status(400).json({
-                    message: "Membership plan duration is invalid"
-                });
-            }
-
-            // 8. Calculate renewal start and expiry dates
-            const currentExpiry =
-                new Date(currentMembership.expiryDate);
-
-            const renewalStart =
-                currentExpiry > now ? currentExpiry : now;
-
-            const newExpiry = new Date(renewalStart);
-
-            newExpiry.setDate(
-                newExpiry.getDate() + duration
-            );
-
-            // 9. Preserve the old membership record
-            currentMembership.status = "expired";
-            await currentMembership.save();
-
-            // 10. Create the renewed membership
-            const renewedMembership = await Membership.create({
-                user: currentMembership.user,
-                plan: plan.name,
-                planId: plan._id,
-                status: "active",
-                startDate: renewalStart,
-                expiryDate: newExpiry
-            });
-
-            // 11. Populate related customer and plan details
-            await renewedMembership.populate("planId");
-            await renewedMembership.populate(
-                "user",
-                "name email role"
-            );
-
-            // 12. Send success response
-            return res.status(201).json({
-                message: "Membership renewed successfully",
-                membership: renewedMembership
-            });
-
-        } catch (error) {
-            console.error(
-                "Renew membership error:",
-                error
-            );
-
-            return res.status(500).json({
-                message:
-                    "Server error while renewing membership"
-            });
-        }
-    }
-);
-
 
 // CANCEL MEMBERSHIP — ADMIN
 app.put(
@@ -1542,92 +1397,6 @@ app.get(
 
 
 
-/* =========================================
-   CREATE MEMBERSHIP REQUEST — CUSTOMER
-========================================= */
-
-app.post(
-    "/api/membership/request",
-    authMiddleware,
-    async (req, res) => {
-        try {
-            const { planId } = req.body;
-
-            if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
-                return res.status(400).json({
-                    message: "A valid plan is required"
-                });
-            }
-
-            // Only customers can request membership
-            if (req.user.role !== "customer") {
-                return res.status(403).json({
-                    message: "Only customers can request membership"
-                });
-            }
-
-            const plan = await Plan.findOne({
-                _id: planId,
-                active: true
-            });
-
-            if (!plan) {
-                return res.status(404).json({
-                    message: "Active plan not found"
-                });
-            }
-
-            // Prevent duplicate pending requests for the same plan
-            const existingRequest = await MembershipRequest.findOne({
-                user: req.user.id,
-                planId: plan._id,
-                status: "pending"
-            });
-
-            if (existingRequest) {
-                return res.status(409).json({
-                    message: "You already have a pending request for this plan",
-                    request: existingRequest
-                });
-            }
-
-            // Prevent a request if membership is already active
-            const now = new Date();
-
-            const activeMembership = await Membership.findOne({
-                user: req.user.id,
-                status: "active",
-                expiryDate: { $gt: now }
-            });
-
-            if (activeMembership) {
-                return res.status(409).json({
-                    message: "You already have an active membership"
-                });
-            }
-
-            const request = await MembershipRequest.create({
-                user: req.user.id,
-                planId: plan._id,
-                status: "pending"
-            });
-
-            await request.populate("planId");
-
-            return res.status(201).json({
-                message: "Membership request submitted for admin approval",
-                request
-            });
-        } catch (error) {
-            console.error("Create membership request error:", error);
-
-            return res.status(500).json({
-                message: "Server error"
-            });
-        }
-    }
-);
-
 
 /* =========================================
    UPDATE PLAN - ADMIN ONLY
@@ -1826,6 +1595,155 @@ app.get("/api/plans/all", authMiddleware, adminMiddleware, async (req, res) => {
     }
 });
 
+
+/* =========================================
+   CREATE CUSTOMER + ASSIGN MEMBERSHIP
+   ADMIN ONLY - ONE CLICK
+========================================= */
+
+app.post(
+    "/api/admin/members/create-with-membership",
+    authMiddleware,
+    adminMiddleware,
+    async (req, res) => {
+        let createdUser = null;
+
+        try {
+            const { name, email, password, planId, startDate } = req.body;
+
+            // 1. Validate input
+            if (
+                !name?.trim() ||
+                !email?.trim() ||
+                !password ||
+                !planId
+            ) {
+                return res.status(400).json({
+                    message: "Name, email, password and membership plan are required"
+                });
+            }
+
+            if (password.length < 6) {
+                return res.status(400).json({
+                    message: "Password must contain at least 6 characters"
+                });
+            }
+
+            if (!mongoose.Types.ObjectId.isValid(planId)) {
+                return res.status(400).json({
+                    message: "Invalid membership plan"
+                });
+            }
+
+            // 2. Check duplicate email
+            const normalizedEmail = email.trim().toLowerCase();
+
+            const existingUser = await User.findOne({
+                email: normalizedEmail
+            });
+
+            if (existingUser) {
+                return res.status(409).json({
+                    message: "An account with this email already exists"
+                });
+            }
+
+            // 3. Validate selected plan
+            const plan = await Plan.findById(planId);
+
+            if (!plan || plan.active !== true) {
+                return res.status(404).json({
+                    message: "Selected membership plan not found or inactive"
+                });
+            }
+
+            const duration = Number(plan.duration);
+
+            if (!Number.isFinite(duration) || duration <= 0) {
+                return res.status(400).json({
+                    message: "Selected plan has an invalid duration"
+                });
+            }
+
+            // 4. Calculate membership dates
+            const membershipStartDate = startDate
+                ? new Date(startDate)
+                : new Date();
+
+            if (isNaN(membershipStartDate.getTime())) {
+                return res.status(400).json({
+                    message: "Invalid membership start date"
+                });
+            }
+
+            const membershipExpiryDate = new Date(membershipStartDate);
+
+            membershipExpiryDate.setDate(
+                membershipExpiryDate.getDate() + duration
+            );
+
+            // 5. Hash password
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+            // 6. Create customer account
+            createdUser = await User.create({
+                name: name.trim(),
+                email: normalizedEmail,
+                password: hashedPassword,
+                role: "customer",
+                isActive: true
+            });
+
+            // 7. Create membership
+            const membership = await Membership.create({
+                user: createdUser._id,
+                plan: plan.name,
+                planId: plan._id,
+                status: "active",
+                startDate: membershipStartDate,
+                expiryDate: membershipExpiryDate
+            });
+
+            await membership.populate("user", "name email role");
+            await membership.populate("planId");
+
+            // 8. Send success response
+            return res.status(201).json({
+                message: "Customer account and membership created successfully",
+                member: {
+                    userId: createdUser._id,
+                    name: createdUser.name,
+                    email: createdUser.email,
+                    role: createdUser.role,
+                    isActive: createdUser.isActive
+                },
+                membership
+            });
+
+        } catch (error) {
+            console.error("Create customer with membership error:", error);
+
+            // Roll back newly created account if membership creation fails
+            if (createdUser) {
+                try {
+                    await User.findByIdAndDelete(createdUser._id);
+                } catch (rollbackError) {
+                    console.error("Customer rollback failed:", rollbackError);
+                }
+            }
+
+            if (error.code === 11000) {
+                return res.status(409).json({
+                    message: "This email is already registered"
+                });
+            }
+
+            return res.status(500).json({
+                message: "Unable to create customer and membership"
+            });
+        }
+    }
+);
 
 // ======================================================
 // GET ALL MEMBERS - ADMIN ONLY
