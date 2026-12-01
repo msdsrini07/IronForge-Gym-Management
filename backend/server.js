@@ -688,6 +688,32 @@ app.get("/api/trainers", authMiddleware, async (req, res) => {
     }
 });
 
+// ======================================================
+// GET ACTIVE TRAINERS - PUBLIC WEBSITE
+// ======================================================
+
+app.get("/api/public/trainers", async (req, res) => {
+    try {
+        const trainers = await Trainer.find({
+            status: "active"
+        })
+        .select("name specialization experience availability bio")
+        .sort({ name: 1 });
+
+        return res.json({
+            message: "Public trainers fetched successfully",
+            count: trainers.length,
+            trainers
+        });
+
+    } catch (error) {
+        console.error("Get public trainers error:", error);
+
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
+});
 
 // ======================================================
 // CREATE TRAINER - ADMIN ONLY
