@@ -1242,7 +1242,7 @@ document.addEventListener(
     http://127.0.0.1:5000/api
 */
 
-const API_BASE_URL = "https://ironforge-gym-management.onrender.com/api";
+const API_BASE_URL = "http://127.0.0.1:5000/api";
 
 const loginBtn =
     document.getElementById(
@@ -1791,3 +1791,211 @@ document.querySelectorAll(
     );
 
 });
+
+/* =========================================================
+   PUBLIC TRAINER SECTION - BACKEND CONNECTION
+========================================================= */
+
+function escapePublicTrainerHTML(value) {
+
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+async function loadPublicTrainers() {
+
+    const container = document.getElementById(
+        "publicTrainersList"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = `
+        <p class="trainer-loading">Loading trainers...</p>
+    `;
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/public/trainers`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Failed to load trainers"
+            );
+        }
+
+        const trainers = Array.isArray(data.trainers)
+            ? data.trainers
+            : [];
+
+        if (trainers.length === 0) {
+
+            container.innerHTML = `
+                <p class="trainer-loading">
+                    No active trainers available currently.
+                </p>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = trainers.map(trainer => {
+
+    // Validate trainer photo URL
+    let photoUrl = "";
+
+    try {
+        const parsedUrl = new URL(trainer.photoUrl || "");
+
+        if (
+            parsedUrl.protocol === "https:" ||
+            parsedUrl.protocol === "http:"
+        ) {
+            photoUrl = escapePublicTrainerHTML(parsedUrl.href);
+        }
+    } catch (error) {
+        photoUrl = "";
+    }
+
+    const certifications = Array.isArray(trainer.certifications)
+        ? trainer.certifications
+        : [];
+
+    const trainingAreas = Array.isArray(trainer.trainingAreas)
+        ? trainer.trainingAreas
+        : [];
+
+    return `
+        <div class="trainer-card reveal visible">
+
+            <div class="trainer-image">
+
+                ${
+                    photoUrl
+                        ? `
+                            <img
+                                src="${photoUrl}"
+                                alt="${escapePublicTrainerHTML(trainer.name)}"
+                                loading="lazy"
+                            >
+                        `
+                        : `
+                            <div class="trainer-photo-placeholder">
+                                <i class="fa-solid fa-dumbbell"></i>
+                                <span>IRONFORGE TRAINER</span>
+                            </div>
+                        `
+                }
+
+            </div>
+
+            <div class="trainer-card-content">
+
+                <span class="section-tag">
+                    ${escapePublicTrainerHTML(
+                        trainer.specialization || "FITNESS TRAINER"
+                    )}
+                </span>
+
+                <h3>
+                    ${escapePublicTrainerHTML(trainer.name || "Trainer")}
+                </h3>
+
+                <p>
+                    ${escapePublicTrainerHTML(
+                        trainer.bio || "Dedicated to helping you achieve your fitness goals."
+                    )}
+                </p>
+
+                <div class="trainer-info">
+
+                    <p>
+                        <strong>Experience:</strong>
+                        ${escapePublicTrainerHTML(trainer.experience ?? 0)} years
+                    </p>
+
+                    <p>
+                        <strong>Availability:</strong>
+                        ${escapePublicTrainerHTML(
+                            trainer.availability || "Contact for details"
+                        )}
+                    </p>
+
+                </div>
+
+                ${
+                    certifications.length
+                        ? `
+                            <div class="trainer-extra">
+                                <h4>Certifications</h4>
+                                <ul>
+                                    ${certifications.map(item => `
+                                        <li>
+                                            ${escapePublicTrainerHTML(item)}
+                                        </li>
+                                    `).join("")}
+                                </ul>
+                            </div>
+                        `
+                        : ""
+                }
+
+                ${
+                    trainingAreas.length
+                        ? `
+                            <div class="trainer-extra">
+                                <h4>Training Expertise</h4>
+                                <ul>
+                                    ${trainingAreas.map(item => `
+                                        <li>
+                                            ${escapePublicTrainerHTML(item)}
+                                        </li>
+                                    `).join("")}
+                                </ul>
+                            </div>
+                        `
+                        : ""
+                }
+
+            </div>
+
+        </div>
+    `;
+
+}).join("");
+
+        console.log(
+            "Public trainers loaded:",
+            trainers.length
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Public trainers error:",
+            error
+        );
+
+        container.innerHTML = `
+            <p class="trainer-loading">
+                Unable to load trainers. Please try again later.
+            </p>
+        `;
+
+    }
+
+}
+
+
+// Load trainers when public website opens
+loadPublicTrainers();

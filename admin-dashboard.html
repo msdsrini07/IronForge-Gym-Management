@@ -743,16 +743,6 @@ textarea {
                 box-shadow 0.2s ease;
 }
 
-/* KEYBOARD ACCESSIBILITY */
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid #ff650f;
-    outline-offset: 3px;
-}
-
 
 /* =================================
    CREATE CUSTOMER FORM - IRONFORGE
@@ -1485,9 +1475,6 @@ textarea:focus-visible {
 
 </section>
 
-</section>
-
-
            
 <!-- 5. PLAN MANAGEMENT -->
 <section id="plansSection" class="admin-section">
@@ -1710,8 +1697,8 @@ textarea:focus-visible {
     // CONFIG
     // ==========================================
 
-    const API_BASE_URL =
-       "https://ironforge-gym-management.onrender.com/api";
+   const API_BASE_URL =
+   "http://127.0.0.1:5000/api";
 
     let allBookings = [];
 
@@ -2025,26 +2012,30 @@ async function loadMemberships() {
             throw new Error("Authentication token missing.");
         }
 
-        const [membershipResponse, membersResponse] =
-            await Promise.all([
+       const [membershipResponse, membersResponse] =
+    await Promise.all([
 
-                fetch(`${API_BASE_URL}/admin/memberships`, {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Accept": "application/json"
-                    }
-                }),
+        // Load all memberships
+        fetch(`${API_BASE_URL}/admin/memberships`, {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/json"
+            }
+        }),
 
-                fetch(`${API_BASE_URL}/admin/members`, {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Accept": "application/json"
-                    }
-                })
+        // Load all members
+        fetch(`${API_BASE_URL}/admin/members`, {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/json"
+            }
+        })
 
-            ]);
+    ]);
 
         const membershipData = await membershipResponse.json();
         const membersData = await membersResponse.json();
@@ -3954,6 +3945,12 @@ document.querySelectorAll(".admin-sidebar .admin-nav-btn").forEach(button => {
 
         const targetId = button.dataset.section;
 
+        // Open full Trainer Management page
+if (targetId === "trainersSection") {
+    window.location.href = "admin-trainers.html";
+    return;
+}
+
         // Sidebar buttons mattum active state change aagum
         document.querySelectorAll(".admin-sidebar .admin-nav-btn").forEach(btn => {
             btn.classList.remove("active");
@@ -4007,13 +4004,6 @@ if (targetId === "membershipsSection") {
         loadAssignmentDropdowns();
     }
 }
-
-
-        if (targetId === "trainersSection") {
-            if (typeof loadTrainers === "function") {
-                loadTrainers();
-            }
-        }
 
         if (targetId === "plansSection") {
             if (typeof loadPlans === "function") {

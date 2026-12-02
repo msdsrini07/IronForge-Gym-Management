@@ -45,7 +45,21 @@ const trainerSchema = new mongoose.Schema(
             default: "",
             trim: true
         },
+        photoUrl: {
+    type: String,
+    default: "",
+    trim: true
+},
 
+certifications: {
+    type: [{ type: String, trim: true }],
+    default: []
+},
+
+trainingAreas: {
+    type: [{ type: String, trim: true }],
+    default: []
+},
         status: {
             type: String,
             enum: ["active", "inactive"],

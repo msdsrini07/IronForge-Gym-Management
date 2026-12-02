@@ -451,6 +451,36 @@ app.put(
     }
 );
 
+// ======================================================
+// GET ALL MEMBERSHIP REQUESTS - ADMIN ONLY
+// ======================================================
+
+app.get(
+    "/api/admin/membership-requests",
+    authMiddleware,
+    adminMiddleware,
+    async (req, res) => {
+        try {
+            const requests = await MembershipRequest.find()
+                .populate("user", "name email")
+                .populate("planId", "name price duration")
+                .sort({ requestedAt: -1 });
+
+            return res.json({
+                message: "Membership requests fetched successfully",
+                count: requests.length,
+                requests
+            });
+
+        } catch (error) {
+            console.error("Get membership requests error:", error);
+
+            return res.status(500).json({
+                message: "Server error"
+            });
+        }
+    }
+);
 
 /* ============================
    RENEW MEMBERSHIP — ADMIN
@@ -697,7 +727,7 @@ app.get("/api/public/trainers", async (req, res) => {
         const trainers = await Trainer.find({
             status: "active"
         })
-        .select("name specialization experience availability bio")
+        .select("name specialization experience availability bio photoUrl certifications trainingAreas")
         .sort({ name: 1 });
 
         return res.json({
@@ -722,9 +752,10 @@ app.get("/api/public/trainers", async (req, res) => {
 app.post("/api/admin/trainers", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const {
-            name, email, phone, specialization,
-            experience, availability, bio
-        } = req.body;
+    name, email, phone, specialization,
+    experience, availability, bio,
+    photoUrl, certifications, trainingAreas
+    } = req.body;
 
         if (
             !name?.trim() ||
@@ -767,6 +798,15 @@ app.post("/api/admin/trainers", authMiddleware, adminMiddleware, async (req, res
             experience: experienceNumber,
             availability: availability.trim(),
             bio: bio?.trim() || "",
+            // NEW FIELDS
+    photoUrl: photoUrl?.trim() || "",
+    certifications: Array.isArray(certifications)
+        ? certifications
+        : [],
+    trainingAreas: Array.isArray(trainingAreas)
+        ? trainingAreas
+        : [],
+
             status: "active"
         });
 
@@ -849,9 +889,10 @@ app.put("/api/admin/trainers/:trainerId", authMiddleware, adminMiddleware, async
         }
 
         const {
-            name, email, phone, specialization,
-            experience, availability, bio, status
-        } = req.body;
+    name, email, phone, specialization,
+    experience, availability, bio, status,
+    photoUrl, certifications, trainingAreas
+    } = req.body;
 
         if (name !== undefined) {
             if (typeof name !== "string" || !name.trim()) {
@@ -921,7 +962,40 @@ app.put("/api/admin/trainers/:trainerId", authMiddleware, adminMiddleware, async
         if (bio !== undefined) {
             trainer.bio = typeof bio === "string" ? bio.trim() : "";
         }
+        if (photoUrl !== undefined) {
+    if (typeof photoUrl !== "string") {
+        return res.status(400).json({
+            message: "Invalid photo URL"
+        });
+    }
+    trainer.photoUrl = photoUrl.trim();
+}
 
+if (certifications !== undefined) {
+    if (!Array.isArray(certifications)) {
+        return res.status(400).json({
+            message: "Certifications must be an array"
+        });
+    }
+
+    trainer.certifications = certifications
+        .filter(item => typeof item === "string")
+        .map(item => item.trim())
+        .filter(Boolean);
+}
+
+if (trainingAreas !== undefined) {
+    if (!Array.isArray(trainingAreas)) {
+        return res.status(400).json({
+            message: "Training areas must be an array"
+        });
+    }
+
+    trainer.trainingAreas = trainingAreas
+        .filter(item => typeof item === "string")
+        .map(item => item.trim())
+        .filter(Boolean);
+}
         if (status !== undefined) {
             if (!["active", "inactive"].includes(status)) {
                 return res.status(400).json({

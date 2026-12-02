@@ -1101,6 +1101,34 @@
 
                 </div>
 
+<!-- TRAINER PHOTO URL -->
+<div class="form-group full">
+    <label>Trainer Photo URL</label>
+    <input
+        type="url"
+        id="trainerPhotoUrl"
+        placeholder="https://example.com/trainer-photo.jpg"
+    >
+</div>
+
+<!-- CERTIFICATIONS -->
+<div class="form-group full">
+    <label>Certifications (One per line)</label>
+    <textarea
+        id="trainerCertifications"
+        placeholder="Certified Personal Trainer"
+    ></textarea>
+</div>
+
+<!-- TRAINING AREAS -->
+<div class="form-group full">
+    <label>Training Expertise (One per line)</label>
+    <textarea
+        id="trainerTrainingAreas"
+        placeholder="Strength Training&#10;Weight Loss"
+    ></textarea>
+</div>
+
             </div>
 
 
@@ -1478,47 +1506,67 @@
                 </div>
 
 
-                <div class="form-group full">
+                
+<div class="form-group full">
+    <label>Bio</label>
+    <textarea
+        id="editTrainerBio"
+        placeholder="Enter trainer description..."
+    ></textarea>
+</div>
 
-                    <label>
-                        Bio
-                    </label>
+<!-- EDIT TRAINER PHOTO URL -->
+<div class="form-group full">
+    <label>Trainer Photo URL</label>
+    <input
+        type="url"
+        id="editTrainerPhotoUrl"
+        placeholder="https://example.com/trainer-photo.jpg"
+    >
+</div>
 
-                    <textarea
-                        id="editTrainerBio"
-                        placeholder="Enter trainer description..."
-                    ></textarea>
+<!-- EDIT CERTIFICATIONS -->
+<div class="form-group full">
+    <label>Certifications (One per line)</label>
+    <textarea
+        id="editTrainerCertifications"
+        placeholder="Certified Personal Trainer"
+    ></textarea>
+</div>
 
-                </div>
-
-            </div>
-
-
-            <div class="modal-actions">
-
-                <button
-                    type="button"
-                    class="cancel-btn"
-                    onclick="closeEditTrainerModal()"
-                >
-                    Cancel
-                </button>
-
-
-                <button
-                    type="submit"
-                    class="save-btn"
-                >
-                    Update Trainer
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
+<!-- EDIT TRAINING AREAS -->
+<div class="form-group full">
+    <label>Training Expertise (One per line)</label>
+    <textarea
+        id="editTrainerTrainingAreas"
+        placeholder="Strength Training&#10;Weight Loss"
+    ></textarea>
+</div>
 
 </div>
+
+<div class="modal-actions">
+    <button
+        type="button"
+        class="cancel-btn"
+        onclick="closeEditTrainerModal()"
+    >
+        Cancel
+    </button>
+
+    <button
+        type="submit"
+        class="save-btn"
+    >
+        Update Trainer
+    </button>
+</div>
+
+</form>
+
+</div>
+</div>
+
 
 
 <!-- ========================================================= -->
@@ -1541,9 +1589,8 @@
        API CONFIGURATION
     ========================================================= */
 
-    const API_BASE_URL =
-        "http://127.0.0.1:5000/api";
-
+   const API_BASE_URL =
+    "http://127.0.0.1:5000/api";
 
     /* =========================================================
        GLOBAL DATA
@@ -2072,7 +2119,6 @@
 
         }
 
-
         const trainerData = {
 
             name:
@@ -2130,15 +2176,34 @@
                     .trim(),
 
 
-            bio:
-                document
-                    .getElementById(
-                        "trainerBio"
-                    )
-                    .value
-                    .trim()
+            
+bio:
+    document
+        .getElementById(
+            "trainerBio"
+        )
+        .value
+        .trim(),
 
-        };
+photoUrl:
+    document.getElementById("trainerPhotoUrl").value.trim(),
+
+certifications:
+    document.getElementById("trainerCertifications")
+        .value
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean),
+
+trainingAreas:
+    document.getElementById("trainerTrainingAreas")
+        .value
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean)
+
+};
+
 
 
         try {
@@ -2397,6 +2462,27 @@
         ).value =
             trainer.bio || "";
 
+            // EDIT TRAINER PHOTO URL
+document.getElementById(
+    "editTrainerPhotoUrl"
+).value = trainer.photoUrl || "";
+
+
+// EDIT CERTIFICATIONS
+document.getElementById(
+    "editTrainerCertifications"
+).value = Array.isArray(trainer.certifications)
+    ? trainer.certifications.join("\n")
+    : "";
+
+
+// EDIT TRAINING AREAS
+document.getElementById(
+    "editTrainerTrainingAreas"
+).value = Array.isArray(trainer.trainingAreas)
+    ? trainer.trainingAreas.join("\n")
+    : "";
+
 
         document.getElementById(
             "editTrainerStatus"
@@ -2457,6 +2543,7 @@
             return;
 
         }
+// DEBUG - TRAINER INPUT VALUES
 
 
         const trainerData = {
@@ -2524,7 +2611,22 @@
                     .value
                     .trim(),
 
+photoUrl:
+    document.getElementById("editTrainerPhotoUrl").value.trim(),
 
+certifications:
+    document.getElementById("editTrainerCertifications")
+        .value
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean),
+
+trainingAreas:
+    document.getElementById("editTrainerTrainingAreas")
+        .value
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean),
             status:
                 document
                     .getElementById(

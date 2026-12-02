@@ -97,7 +97,7 @@ router.post("/register", async (req, res) => {
     }
 });
 
-module.exports = router;
+
 
 // Login Customer/Admin
 router.post("/login", async (req, res) => {
@@ -154,7 +154,8 @@ res.json({
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        memberId: user.memberId
     }
 });
 
@@ -166,3 +167,5 @@ res.json({
         });
     }
 });
+
+module.exports = router;

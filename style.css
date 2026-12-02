@@ -3058,3 +3058,191 @@ body.menu-open {
         width: 100%;
     }
 }
+
+/* =========================================
+   PUBLIC TRAINER CARDS - IRONFORGE
+========================================= */
+
+.trainers .trainer-card {
+    position: relative;
+    height: 100%;
+    background: linear-gradient(
+        145deg,
+        var(--card),
+        var(--bg-secondary)
+    );
+    border: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.trainers .trainer-card::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        transparent
+    );
+}
+
+.trainers .trainer-card:hover {
+    border-color: rgba(8, 242, 195, 0.45);
+    box-shadow: var(--shadow);
+}
+
+.trainers .trainer-card-content {
+    padding: 25px;
+}
+
+.trainers .trainer-card-content > .section-tag {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.trainers .trainer-card-content > h3 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 34px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.trainers .trainer-card-content > p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.trainers .trainer-card .trainer-info {
+    display: grid;
+    gap: 10px;
+    padding: 17px 0 0;
+    margin-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.trainers .trainer-card .trainer-info p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.trainers .trainer-card .trainer-info strong {
+    color: var(--primary);
+}
+
+.trainers .trainer-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .trainers .trainer-card-content {
+        padding: 22px;
+    }
+
+    .trainers .trainer-card-content > h3 {
+        font-size: 30px;
+    }
+}
+
+
+/* =========================================
+   TRAINER PHOTOS & ADDITIONAL DETAILS
+========================================= */
+
+.trainers .trainer-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: linear-gradient(135deg, #151515, #252525);
+}
+
+.trainers .trainer-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.6s ease;
+}
+
+.trainers .trainer-card:hover .trainer-image img {
+    transform: scale(1.06);
+}
+
+.trainers .trainer-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--primary);
+    background: linear-gradient(145deg, #171717, #292929);
+}
+
+.trainers .trainer-photo-placeholder i {
+    font-size: 55px;
+}
+
+.trainers .trainer-photo-placeholder span {
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.trainers .trainer-extra {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.trainers .trainer-extra h4 {
+    color: var(--primary);
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 21px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.trainers .trainer-extra ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.trainers .trainer-extra li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.trainers .trainer-extra li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .trainers .trainer-image {
+        aspect-ratio: 4 / 5;
+    }
+}
