@@ -1236,13 +1236,13 @@ document.addEventListener(
 /*
     IMPORTANT:
     Backend:
-    http://127.0.0.1:5000
+    http://https://ironforge-backend-ap3v.onrender.com
 
     API:
-    http://127.0.0.1:5000/api
+    http://https://ironforge-backend-ap3v.onrender.com/api
 */
 
-const API_BASE_URL = "http://127.0.0.1:5000/api";
+const API_BASE_URL = "http://https://ironforge-backend-ap3v.onrender.com/api";
 
 const loginBtn =
     document.getElementById(
