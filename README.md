@@ -129,7 +129,7 @@ Open the project in Visual Studio Code and launch the main frontend page, `disic
 Ensure the frontend API base URL matches the backend address:
 
 ```javascript
-const API_BASE_URL = "http://https://ironforge-backend-ap3v.onrender.com/api";
+const API_BASE_URL = "https://ironforge-backend-ap3v.onrender.com/api";
 ```
 
 ## Testing
